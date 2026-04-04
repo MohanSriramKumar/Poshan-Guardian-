@@ -14,16 +14,440 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      announcements: {
+        Row: {
+          centre_id: string | null
+          created_at: string
+          created_by: string
+          id: string
+          message: string
+          target_role: Database["public"]["Enums"]["app_role"] | null
+          title: string
+        }
+        Insert: {
+          centre_id?: string | null
+          created_at?: string
+          created_by: string
+          id?: string
+          message: string
+          target_role?: Database["public"]["Enums"]["app_role"] | null
+          title: string
+        }
+        Update: {
+          centre_id?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          message?: string
+          target_role?: Database["public"]["Enums"]["app_role"] | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_centre_id_fkey"
+            columns: ["centre_id"]
+            isOneToOne: false
+            referencedRelation: "centres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      attendance: {
+        Row: {
+          centre_id: string
+          child_id: string
+          created_at: string
+          date: string
+          id: string
+          marked_by: string | null
+          present: boolean
+        }
+        Insert: {
+          centre_id: string
+          child_id: string
+          created_at?: string
+          date?: string
+          id?: string
+          marked_by?: string | null
+          present?: boolean
+        }
+        Update: {
+          centre_id?: string
+          child_id?: string
+          created_at?: string
+          date?: string
+          id?: string
+          marked_by?: string | null
+          present?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendance_centre_id_fkey"
+            columns: ["centre_id"]
+            isOneToOne: false
+            referencedRelation: "centres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "children"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      budget_allocations: {
+        Row: {
+          allocated: number
+          category: string
+          centre_id: string | null
+          created_at: string
+          financial_year: string
+          id: string
+          updated_at: string
+          used: number
+        }
+        Insert: {
+          allocated?: number
+          category: string
+          centre_id?: string | null
+          created_at?: string
+          financial_year: string
+          id?: string
+          updated_at?: string
+          used?: number
+        }
+        Update: {
+          allocated?: number
+          category?: string
+          centre_id?: string | null
+          created_at?: string
+          financial_year?: string
+          id?: string
+          updated_at?: string
+          used?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "budget_allocations_centre_id_fkey"
+            columns: ["centre_id"]
+            isOneToOne: false
+            referencedRelation: "centres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      centres: {
+        Row: {
+          address: string | null
+          aww_id: string | null
+          created_at: string
+          district: string | null
+          id: string
+          name: string
+          supervisor_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          aww_id?: string | null
+          created_at?: string
+          district?: string | null
+          id?: string
+          name: string
+          supervisor_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          aww_id?: string | null
+          created_at?: string
+          district?: string | null
+          id?: string
+          name?: string
+          supervisor_id?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      children: {
+        Row: {
+          aadhaar_number: string | null
+          centre_id: string | null
+          created_at: string
+          date_of_birth: string
+          full_name: string
+          gender: string
+          id: string
+          parent_id: string | null
+          photo_url: string | null
+          updated_at: string
+        }
+        Insert: {
+          aadhaar_number?: string | null
+          centre_id?: string | null
+          created_at?: string
+          date_of_birth: string
+          full_name: string
+          gender: string
+          id?: string
+          parent_id?: string | null
+          photo_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          aadhaar_number?: string | null
+          centre_id?: string | null
+          created_at?: string
+          date_of_birth?: string
+          full_name?: string
+          gender?: string
+          id?: string
+          parent_id?: string | null
+          photo_url?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "children_centre_id_fkey"
+            columns: ["centre_id"]
+            isOneToOne: false
+            referencedRelation: "centres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      feedback: {
+        Row: {
+          centre_id: string | null
+          created_at: string
+          from_user: string
+          id: string
+          message: string
+          status: string
+          subject: string
+          to_user: string | null
+          updated_at: string
+        }
+        Insert: {
+          centre_id?: string | null
+          created_at?: string
+          from_user: string
+          id?: string
+          message: string
+          status?: string
+          subject: string
+          to_user?: string | null
+          updated_at?: string
+        }
+        Update: {
+          centre_id?: string | null
+          created_at?: string
+          from_user?: string
+          id?: string
+          message?: string
+          status?: string
+          subject?: string
+          to_user?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedback_centre_id_fkey"
+            columns: ["centre_id"]
+            isOneToOne: false
+            referencedRelation: "centres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      growth_records: {
+        Row: {
+          bmi: number | null
+          child_id: string
+          height_cm: number | null
+          id: string
+          muac_cm: number | null
+          recorded_at: string
+          recorded_by: string | null
+          weight_kg: number | null
+        }
+        Insert: {
+          bmi?: number | null
+          child_id: string
+          height_cm?: number | null
+          id?: string
+          muac_cm?: number | null
+          recorded_at?: string
+          recorded_by?: string | null
+          weight_kg?: number | null
+        }
+        Update: {
+          bmi?: number | null
+          child_id?: string
+          height_cm?: number | null
+          id?: string
+          muac_cm?: number | null
+          recorded_at?: string
+          recorded_by?: string | null
+          weight_kg?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "growth_records_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "children"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meals: {
+        Row: {
+          centre_id: string
+          created_at: string
+          date: string
+          id: string
+          items: string | null
+          meal_type: string
+          recorded_by: string | null
+          servings: number | null
+        }
+        Insert: {
+          centre_id: string
+          created_at?: string
+          date?: string
+          id?: string
+          items?: string | null
+          meal_type: string
+          recorded_by?: string | null
+          servings?: number | null
+        }
+        Update: {
+          centre_id?: string
+          created_at?: string
+          date?: string
+          id?: string
+          items?: string | null
+          meal_type?: string
+          recorded_by?: string | null
+          servings?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meals_centre_id_fkey"
+            columns: ["centre_id"]
+            isOneToOne: false
+            referencedRelation: "centres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          centre_id: string | null
+          created_at: string
+          full_name: string | null
+          id: string
+          phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          centre_id?: string | null
+          created_at?: string
+          full_name?: string | null
+          id: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          centre_id?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      vaccinations: {
+        Row: {
+          child_id: string
+          created_at: string
+          date_given: string | null
+          dose_number: number
+          due_date: string | null
+          given_by: string | null
+          id: string
+          vaccine_name: string
+        }
+        Insert: {
+          child_id: string
+          created_at?: string
+          date_given?: string | null
+          dose_number?: number
+          due_date?: string | null
+          given_by?: string | null
+          id?: string
+          vaccine_name: string
+        }
+        Update: {
+          child_id?: string
+          created_at?: string
+          date_given?: string | null
+          dose_number?: number
+          due_date?: string | null
+          given_by?: string | null
+          id?: string
+          vaccine_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vaccinations_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "children"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "parent" | "aww" | "supervisor" | "cdpo"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +574,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["parent", "aww", "supervisor", "cdpo"],
+    },
   },
 } as const
