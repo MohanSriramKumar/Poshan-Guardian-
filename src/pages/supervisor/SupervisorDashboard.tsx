@@ -1,101 +1,152 @@
 import { StatCard } from "@/components/dashboard/StatCard";
-import { BudgetCard } from "@/components/dashboard/BudgetCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Building2, TrendingUp, AlertTriangle, CheckCircle } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from "recharts";
+import { Badge } from "@/components/ui/badge";
+import { Building2, TrendingUp, AlertTriangle, CheckCircle, Users, Eye, ClipboardList } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, Cell } from "recharts";
 
 const centrePerformance = [
-  { name: "Centre 1", score: 85 },
-  { name: "Centre 2", score: 72 },
-  { name: "Centre 3", score: 91 },
-  { name: "Centre 4", score: 64 },
-  { name: "Centre 5", score: 78 },
+  { name: "Lotus Nagar", score: 92 },
+  { name: "Gandhi Colony", score: 78 },
+  { name: "Nehru Nagar", score: 85 },
+  { name: "Ambedkar St", score: 64 },
+  { name: "Shanti Vihar", score: 88 },
+  { name: "Patel Colony", score: 71 },
 ];
 
 const malnutritionTrend = [
-  { month: "Jan", cases: 18 },
-  { month: "Feb", cases: 16 },
-  { month: "Mar", cases: 14 },
-  { month: "Apr", cases: 12 },
-  { month: "May", cases: 15 },
-  { month: "Jun", cases: 11 },
+  { month: "Jan", cases: 22 },
+  { month: "Feb", cases: 19 },
+  { month: "Mar", cases: 17 },
+  { month: "Apr", cases: 15 },
+  { month: "May", cases: 18 },
+  { month: "Jun", cases: 12 },
+];
+
+const recentInspections = [
+  { centre: "Lotus Nagar AWC", date: "2026-04-05", score: 92, issues: 0, status: "Excellent" },
+  { centre: "Ambedkar St AWC", date: "2026-04-03", score: 64, issues: 4, status: "Needs Improvement" },
+  { centre: "Gandhi Colony AWC", date: "2026-04-01", score: 78, issues: 2, status: "Good" },
 ];
 
 const complaints = [
-  { id: 1, from: "Priya K.", text: "Meals not served on time at Centre #4", date: "Today" },
-  { id: 2, from: "Rajesh M.", text: "Need more nutritional supplements", date: "Yesterday" },
+  { from: "Mrs. Kumar", centre: "Ambedkar St AWC", text: "Meals not served on time for 3 days", date: "Today", status: "Open" },
+  { from: "Mr. Singh", centre: "Patel Colony AWC", text: "AWW absent, no substitute arranged", date: "Yesterday", status: "Open" },
+  { from: "Mrs. Reddy", centre: "Gandhi Colony AWC", text: "Need more nutritional supplements", date: "2 days ago", status: "Resolved" },
 ];
+
+function getBarColor(score: number) {
+  if (score >= 80) return "hsl(130, 45%, 40%)";
+  if (score >= 70) return "hsl(40, 90%, 50%)";
+  return "hsl(0, 72%, 51%)";
+}
 
 export default function SupervisorDashboard() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <div>
-        <h1 className="text-xl font-bold">Supervisor Dashboard</h1>
-        <p className="text-sm text-muted-foreground">Block: Tambaram — 22 centres</p>
+        <h1 className="text-2xl font-bold">Supervisor Dashboard</h1>
+        <p className="text-muted-foreground text-sm">Block: Tambaram — Monitoring 22 centres</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <StatCard title="Centres" value={22} icon={Building2} />
-        <StatCard title="Performance" value="78%" icon={TrendingUp} trend="+3%" trendUp colorClass="bg-secondary/10 text-secondary" />
-        <StatCard title="Active Alerts" value={7} icon={AlertTriangle} colorClass="bg-destructive/10 text-destructive" />
-        <StatCard title="Tasks Done" value="85%" icon={CheckCircle} colorClass="bg-success/10 text-success" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <StatCard title="Total Centres" value="22" icon={Building2} />
+        <StatCard title="Avg Performance" value="78%" icon={TrendingUp} trend="+3% vs last month" trendUp />
+        <StatCard title="Active Alerts" value="7" icon={AlertTriangle} trend="2 critical" colorClass="bg-destructive/10 text-destructive" />
+        <StatCard title="Inspections Done" value="18/22" icon={CheckCircle} trend="This month" colorClass="bg-success/10 text-success" />
       </div>
 
-      <BudgetCard allocated={500000} used={325000} />
+      <div className="grid md:grid-cols-2 gap-4">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold">Centre-wise Performance</CardTitle>
+            <p className="text-xs text-muted-foreground">
+              📊 Each bar shows a centre's overall score (attendance + nutrition + record-keeping). 
+              🟢 Above 80 = Excellent. 🟡 70-80 = Needs attention. 🔴 Below 70 = Intervention needed.
+            </p>
+          </CardHeader>
+          <CardContent>
+            <div className="h-[240px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={centrePerformance}>
+                  <XAxis dataKey="name" fontSize={10} angle={-20} textAnchor="end" height={50} />
+                  <YAxis fontSize={11} />
+                  <Tooltip />
+                  <Bar dataKey="score" radius={[6, 6, 0, 0]} name="Score %">
+                    {centrePerformance.map((entry, i) => (
+                      <Cell key={i} fill={getBarColor(entry.score)} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
 
-      {/* Centre Performance */}
-      <Card className="border-none shadow-sm">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">Centre Performance</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="h-48">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={centrePerformance}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(120,15%,90%)" />
-                <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Bar dataKey="score" fill="hsl(204,70%,53%)" radius={[8, 8, 0, 0]} name="Score %" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </CardContent>
-      </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold">Malnutrition Trend</CardTitle>
+            <p className="text-xs text-muted-foreground">
+              📉 Track the number of malnourished children across all centres over time.
+              A declining trend means your interventions (meal programs, referrals) are working.
+              Spikes indicate new cases or seasonal factors needing investigation.
+            </p>
+          </CardHeader>
+          <CardContent>
+            <div className="h-[240px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={malnutritionTrend}>
+                  <XAxis dataKey="month" fontSize={11} />
+                  <YAxis fontSize={11} />
+                  <Tooltip />
+                  <Line type="monotone" dataKey="cases" stroke="hsl(0, 72%, 51%)" strokeWidth={2} dot={{ r: 4 }} name="Cases" />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
-      {/* Malnutrition Trend */}
-      <Card className="border-none shadow-sm">
+      {/* Recent Inspections */}
+      <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base">Malnutrition Trend</CardTitle>
+          <CardTitle className="text-sm font-semibold flex items-center gap-2">
+            <Eye className="h-4 w-4 text-secondary" /> Recent Inspections
+          </CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="h-40">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={malnutritionTrend}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(120,15%,90%)" />
-                <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Line type="monotone" dataKey="cases" stroke="hsl(14,80%,55%)" strokeWidth={2} dot={{ r: 3 }} name="Cases" />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Parent Complaints */}
-      <Card className="border-none shadow-sm">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">Recent Complaints</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {complaints.map((c) => (
-            <div key={c.id} className="p-3 rounded-xl bg-muted/50">
-              <div className="flex justify-between">
-                <span className="text-sm font-medium">{c.from}</span>
-                <span className="text-xs text-muted-foreground">{c.date}</span>
+        <CardContent className="space-y-2">
+          {recentInspections.map((insp, i) => (
+            <div key={i} className="flex items-center gap-3 p-3 rounded-lg bg-muted/30">
+              <div className="flex-1">
+                <p className="text-sm font-medium">{insp.centre}</p>
+                <p className="text-xs text-muted-foreground">{insp.date} · {insp.issues} issues found</p>
               </div>
-              <p className="text-sm text-muted-foreground mt-1">{c.text}</p>
+              <div className="text-right">
+                <p className="text-lg font-bold" style={{ color: getBarColor(insp.score) }}>{insp.score}%</p>
+                <Badge variant="outline" className="text-[10px]">{insp.status}</Badge>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      {/* Complaints */}
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-semibold flex items-center gap-2">
+            <ClipboardList className="h-4 w-4 text-warning" /> Parent Complaints
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {complaints.map((c, i) => (
+            <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30">
+              <div className="flex-1">
+                <p className="text-sm font-medium">{c.from} — {c.centre}</p>
+                <p className="text-xs text-muted-foreground">{c.text}</p>
+                <p className="text-[10px] text-muted-foreground mt-1">{c.date}</p>
+              </div>
+              <Badge variant="outline" className={`text-[10px] ${c.status === "Open" ? "text-destructive" : "text-success"}`}>
+                {c.status}
+              </Badge>
             </div>
           ))}
         </CardContent>

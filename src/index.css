@@ -4,95 +4,96 @@
 
 @layer base {
   :root {
-    --background: 120 25% 97%;
-    --foreground: 150 10% 15%;
+    /* Civic Bloom — Saffron + Green + Navy */
+    --background: 45 100% 97%;
+    --foreground: 230 30% 15%;
 
     --card: 0 0% 100%;
-    --card-foreground: 150 10% 15%;
+    --card-foreground: 230 30% 15%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 150 10% 15%;
+    --popover-foreground: 230 30% 15%;
 
-    --primary: 122 39% 49%;
+    --primary: 28 100% 45%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 204 70% 53%;
+    --secondary: 130 45% 35%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 40 60% 96%;
-    --muted-foreground: 150 5% 45%;
+    --muted: 45 40% 95%;
+    --muted-foreground: 230 10% 45%;
 
-    --accent: 204 90% 94%;
-    --accent-foreground: 204 70% 30%;
+    --accent: 230 60% 25%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 14 80% 55%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --warning: 40 90% 55%;
+    --warning: 40 90% 50%;
     --warning-foreground: 40 90% 15%;
 
-    --success: 122 39% 49%;
+    --success: 130 45% 40%;
     --success-foreground: 0 0% 100%;
 
-    --border: 120 15% 90%;
-    --input: 120 15% 90%;
-    --ring: 122 39% 49%;
+    --border: 45 20% 88%;
+    --input: 45 20% 88%;
+    --ring: 28 100% 45%;
 
-    --radius: 1rem;
+    --radius: 0.875rem;
 
-    --sidebar-background: 120 25% 97%;
-    --sidebar-foreground: 150 10% 25%;
-    --sidebar-primary: 122 39% 49%;
+    --sidebar-background: 230 50% 18%;
+    --sidebar-foreground: 45 20% 92%;
+    --sidebar-primary: 28 100% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 120 20% 93%;
-    --sidebar-accent-foreground: 150 10% 20%;
-    --sidebar-border: 120 15% 90%;
-    --sidebar-ring: 122 39% 49%;
+    --sidebar-accent: 230 40% 25%;
+    --sidebar-accent-foreground: 45 20% 95%;
+    --sidebar-border: 230 40% 22%;
+    --sidebar-ring: 28 100% 50%;
   }
 
   .dark {
-    --background: 150 10% 8%;
-    --foreground: 120 15% 95%;
+    --background: 230 30% 8%;
+    --foreground: 45 20% 95%;
 
-    --card: 150 10% 12%;
-    --card-foreground: 120 15% 95%;
+    --card: 230 30% 12%;
+    --card-foreground: 45 20% 95%;
 
-    --popover: 150 10% 12%;
-    --popover-foreground: 120 15% 95%;
+    --popover: 230 30% 12%;
+    --popover-foreground: 45 20% 95%;
 
-    --primary: 122 39% 49%;
+    --primary: 28 100% 50%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 204 70% 53%;
+    --secondary: 130 45% 40%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 150 10% 18%;
-    --muted-foreground: 120 10% 65%;
+    --muted: 230 20% 18%;
+    --muted-foreground: 45 15% 60%;
 
-    --accent: 204 50% 20%;
-    --accent-foreground: 204 70% 85%;
+    --accent: 230 50% 35%;
+    --accent-foreground: 45 20% 95%;
 
-    --destructive: 14 80% 45%;
+    --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 100%;
 
     --warning: 40 90% 45%;
     --warning-foreground: 40 90% 95%;
 
-    --success: 122 39% 40%;
+    --success: 130 45% 35%;
     --success-foreground: 0 0% 100%;
 
-    --border: 150 10% 20%;
-    --input: 150 10% 20%;
-    --ring: 122 39% 49%;
+    --border: 230 20% 20%;
+    --input: 230 20% 20%;
+    --ring: 28 100% 50%;
 
-    --sidebar-background: 150 10% 10%;
-    --sidebar-foreground: 120 15% 90%;
-    --sidebar-primary: 122 39% 49%;
+    --sidebar-background: 230 35% 10%;
+    --sidebar-foreground: 45 20% 90%;
+    --sidebar-primary: 28 100% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 150 10% 15%;
-    --sidebar-accent-foreground: 120 15% 90%;
-    --sidebar-border: 150 10% 20%;
-    --sidebar-ring: 122 39% 49%;
+    --sidebar-accent: 230 30% 15%;
+    --sidebar-accent-foreground: 45 20% 90%;
+    --sidebar-border: 230 25% 15%;
+    --sidebar-ring: 28 100% 50%;
   }
 }
 
@@ -103,6 +104,6 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Nunito', 'Inter', system-ui, sans-serif;
+    font-family: 'Poppins', 'Inter', system-ui, sans-serif;
   }
 }

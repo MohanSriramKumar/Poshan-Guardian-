@@ -12,16 +12,16 @@ interface StatCardProps {
 
 export function StatCard({ title, value, icon: Icon, trend, trendUp, colorClass = "bg-primary/10 text-primary" }: StatCardProps) {
   return (
-    <Card className="animate-fade-in border-none shadow-sm hover:shadow-md transition-shadow">
-      <CardContent className="p-4 flex items-center gap-4">
-        <div className={`rounded-xl p-3 ${colorClass}`}>
+    <Card className="animate-fade-in hover:shadow-md transition-shadow">
+      <CardContent className="p-4 flex items-center gap-3">
+        <div className={`rounded-xl p-2.5 ${colorClass}`}>
           <Icon className="h-5 w-5" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-muted-foreground truncate">{title}</p>
-          <p className="text-2xl font-bold tracking-tight">{value}</p>
+          <p className="text-xs text-muted-foreground truncate">{title}</p>
+          <p className="text-xl font-bold tracking-tight">{value}</p>
           {trend && (
-            <p className={`text-xs mt-0.5 ${trendUp ? "text-success" : "text-destructive"}`}>
+            <p className={`text-[10px] mt-0.5 ${trendUp === true ? "text-success" : trendUp === false ? "text-destructive" : "text-muted-foreground"}`}>
               {trend}
             </p>
           )}
