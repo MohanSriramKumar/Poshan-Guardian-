@@ -16,25 +16,31 @@ import AWWDashboard from "@/pages/aww/AWWDashboard";
 import SupervisorDashboard from "@/pages/supervisor/SupervisorDashboard";
 import CDPODashboard from "@/pages/cdpo/CDPODashboard";
 
-// Parent pages
-import ParentChildrenPage from "@/pages/parent/ChildrenPage";
-import ParentAttendancePage from "@/pages/parent/AttendancePage";
-import ParentNutritionPage from "@/pages/parent/NutritionPage";
-
 // AWW pages
 import AWWChildrenPage from "@/pages/aww/ChildrenPage";
 import AWWAttendancePage from "@/pages/aww/AttendancePage";
 import AWWNutritionPage from "@/pages/aww/NutritionPage";
+import AWWEducationPage from "@/pages/aww/EducationPage";
+import AWWHealthPage from "@/pages/aww/HealthPage";
+import AWWMaternalCarePage from "@/pages/aww/MaternalCarePage";
+import AWWCommunityPage from "@/pages/aww/CommunityPage";
+import AWWReferralsPage from "@/pages/aww/ReferralsPage";
 
 // Supervisor pages
-import SupervisorChildrenPage from "@/pages/supervisor/ChildrenPage";
-import SupervisorAttendancePage from "@/pages/supervisor/AttendancePage";
-import SupervisorNutritionPage from "@/pages/supervisor/NutritionPage";
+import CentresPage from "@/pages/supervisor/CentresPage";
+import InspectionsPage from "@/pages/supervisor/InspectionsPage";
+import PerformancePage from "@/pages/supervisor/PerformancePage";
 
 // CDPO pages
-import CDPOChildrenPage from "@/pages/cdpo/ChildrenPage";
-import CDPOAttendancePage from "@/pages/cdpo/AttendancePage";
-import CDPONutritionPage from "@/pages/cdpo/NutritionPage";
+import AnalyticsPage from "@/pages/cdpo/AnalyticsPage";
+import BudgetPage from "@/pages/cdpo/BudgetPage";
+import TrainingPage from "@/pages/cdpo/TrainingPage";
+import CompliancePage from "@/pages/cdpo/CompliancePage";
+
+// Parent pages
+import ParentChildrenPage from "@/pages/parent/ChildrenPage";
+import ParentAttendancePage from "@/pages/parent/AttendancePage";
+import ParentNutritionPage from "@/pages/parent/NutritionPage";
 
 // Shared pages
 import ReportsPage from "@/pages/shared/ReportsPage";
@@ -70,41 +76,41 @@ const App = () => (
             {/* Parent Routes */}
             <Route path="/parent/dashboard" element={<P><ParentDashboard /></P>} />
             <Route path="/parent/children" element={<P><ParentChildrenPage /></P>} />
+            <Route path="/parent/health" element={<P><ParentChildrenPage /></P>} />
             <Route path="/parent/attendance" element={<P><ParentAttendancePage /></P>} />
             <Route path="/parent/nutrition" element={<P><ParentNutritionPage /></P>} />
-            <Route path="/parent/reports" element={<P><ReportsPage /></P>} />
-            <Route path="/parent/alerts" element={<P><AlertsPage /></P>} />
             <Route path="/parent/feedback" element={<P><FeedbackPage /></P>} />
             <Route path="/parent/settings" element={<P><SettingsPage /></P>} />
 
             {/* AWW Routes */}
             <Route path="/aww/dashboard" element={<P><AWWDashboard /></P>} />
             <Route path="/aww/children" element={<P><AWWChildrenPage /></P>} />
-            <Route path="/aww/attendance" element={<P><AWWAttendancePage /></P>} />
+            <Route path="/aww/education" element={<P><AWWEducationPage /></P>} />
             <Route path="/aww/nutrition" element={<P><AWWNutritionPage /></P>} />
+            <Route path="/aww/health" element={<P><AWWHealthPage /></P>} />
+            <Route path="/aww/maternal" element={<P><AWWMaternalCarePage /></P>} />
+            <Route path="/aww/attendance" element={<P><AWWAttendancePage /></P>} />
+            <Route path="/aww/community" element={<P><AWWCommunityPage /></P>} />
+            <Route path="/aww/referrals" element={<P><AWWReferralsPage /></P>} />
             <Route path="/aww/reports" element={<P><ReportsPage /></P>} />
-            <Route path="/aww/alerts" element={<P><AlertsPage /></P>} />
-            <Route path="/aww/feedback" element={<P><FeedbackPage /></P>} />
             <Route path="/aww/settings" element={<P><SettingsPage /></P>} />
 
             {/* Supervisor Routes */}
             <Route path="/supervisor/dashboard" element={<P><SupervisorDashboard /></P>} />
-            <Route path="/supervisor/children" element={<P><SupervisorChildrenPage /></P>} />
-            <Route path="/supervisor/attendance" element={<P><SupervisorAttendancePage /></P>} />
-            <Route path="/supervisor/nutrition" element={<P><SupervisorNutritionPage /></P>} />
-            <Route path="/supervisor/reports" element={<P><ReportsPage /></P>} />
+            <Route path="/supervisor/centres" element={<P><CentresPage /></P>} />
+            <Route path="/supervisor/inspections" element={<P><InspectionsPage /></P>} />
+            <Route path="/supervisor/performance" element={<P><PerformancePage /></P>} />
             <Route path="/supervisor/alerts" element={<P><AlertsPage /></P>} />
-            <Route path="/supervisor/feedback" element={<P><FeedbackPage /></P>} />
+            <Route path="/supervisor/reports" element={<P><ReportsPage /></P>} />
             <Route path="/supervisor/settings" element={<P><SettingsPage /></P>} />
 
             {/* CDPO Routes */}
             <Route path="/cdpo/dashboard" element={<P><CDPODashboard /></P>} />
-            <Route path="/cdpo/children" element={<P><CDPOChildrenPage /></P>} />
-            <Route path="/cdpo/attendance" element={<P><CDPOAttendancePage /></P>} />
-            <Route path="/cdpo/nutrition" element={<P><CDPONutritionPage /></P>} />
+            <Route path="/cdpo/analytics" element={<P><AnalyticsPage /></P>} />
+            <Route path="/cdpo/budget" element={<P><BudgetPage /></P>} />
+            <Route path="/cdpo/training" element={<P><TrainingPage /></P>} />
+            <Route path="/cdpo/compliance" element={<P><CompliancePage /></P>} />
             <Route path="/cdpo/reports" element={<P><ReportsPage /></P>} />
-            <Route path="/cdpo/alerts" element={<P><AlertsPage /></P>} />
-            <Route path="/cdpo/feedback" element={<P><FeedbackPage /></P>} />
             <Route path="/cdpo/settings" element={<P><SettingsPage /></P>} />
 
             <Route path="*" element={<NotFound />} />
