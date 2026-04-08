@@ -1,93 +1,51 @@
+# Civic Bloom Theme + Feature Overhaul
 
+## Phase 1: Theme — "Civic Bloom" (Saffron + Green + Navy)
+- **Primary**: Deep saffron/orange (`#E65100` → `#FF8F00`)
+- **Secondary**: Indian green (`#2E7D32` → `#43A047`)  
+- **Accent**: Navy blue (`#1A237E` → `#283593`)
+- **Background**: Warm cream (`#FFFDE7`), cards white
+- **Destructive**: Red for alerts
+- Update `index.css` + `tailwind.config.ts` with new HSL tokens
+- Update Nunito → keep, or switch to a more civic feel
 
-# Poshan Guardian — Implementation Plan
+## Phase 2: AWW Dashboard & Features (7 modules)
+1. **Early Childhood Care** — Learning modules, activity planner, student progress tracker
+2. **Nutrition & Feeding** — Growth monitoring, malnutrition alerts, meal tracker, inventory
+3. **Health Services** — Vaccination tracker, health records, health camps
+4. **Maternal Care** — Pregnancy tracking, reminders, emergency alerts
+5. **Records & Reporting** — Digital registers, auto reports, analytics dashboard
+6. **Community Outreach** — Awareness campaigns, home visit tracker, parent feedback
+7. **Identification & Referral** — Risk detection, referral management, case tracking
 
-## Overview
-A full-stack Anganwadi ecosystem management app with Supabase auth, role-based dashboards, and the "Serene Scholar" pastel theme.
+## Phase 3: Supervisor Dashboard
+- Multi-centre monitoring (10-25 AWCs)
+- Field visit logs & inspection reports
+- Record verification tools
+- Malnutrition follow-up tracking
+- Performance scorecards per AWW
 
-## Theme & Design System
-- **Colors**: Soft green (#E8F5E9, #4CAF50), sky blue (#E3F2FD, #42A5F5), warm beige (#FFF8E1), coral alerts (#FF7043)
-- **Style**: Rounded corners (12-16px), card-based layouts, soft shadows, calm typography
-- **Mobile-first** responsive design with bottom nav on mobile, sidebar on desktop
+## Phase 4: CDPO/DPO Dashboard
+- Block/district-level analytics
+- Fund allocation & budget management
+- Supervisor coordination
+- Training & review meeting scheduler
+- Policy compliance monitoring
+- State reporting tools
 
-## Authentication & Roles
-- Supabase Auth with email/password login
-- `user_roles` table with enum: `parent`, `aww`, `supervisor`, `cdpo`
-- Splash screen → Role-based login selection → Dashboard redirect
-- RLS policies on all tables scoped by role
+## Phase 5: Parent Dashboard
+- Child growth charts with descriptions
+- Health records & vaccination schedule
+- Attendance history
+- Meal/nutrition info
 
-## Database Schema (Key Tables)
-- `profiles` — user details, linked centre
-- `user_roles` — role assignments
-- `centres` — Anganwadi centre info, supervisor, budget
-- `children` — name, DOB, parent, centre, gender
-- `growth_records` — height, weight, date, BMI (auto-calculated)
-- `attendance` — daily child attendance
-- `vaccinations` — schedule and completion status
-- `meals` — daily meal distribution log
-- `tasks` — supervisor-assigned tasks for AWWs
-- `feedback` — parent complaints/feedback
-- `announcements` — centre-level announcements
-- `budget_allocations` — fund tracking per centre
+## Phase 6: Polish
+- Add descriptive text to all graphs/charts
+- Generate relevant images for sections
+- Ensure mobile responsiveness
 
-## Screens & Features
-
-### Splash & Auth Flow
-- Animated splash with app name and tagline
-- Role selection screen (Parent / AWW / Supervisor / CDPO)
-- Login form per role type
-
-### Parent Dashboard
-- Child profile card with photo, age, nutrition status badge
-- Growth chart (height/weight over time) using Recharts
-- Attendance summary card
-- Vaccination alerts (color-coded due/overdue)
-- Meal history list
-- Announcements feed
-- Feedback form (text input)
-
-### AWW Dashboard
-- Summary cards: total children, today's attendance, malnutrition alerts, pending tasks
-- **Child Management**: add/edit children, record growth measurements, auto BMI
-- **Attendance**: daily marking with checkboxes
-- **Nutrition Tracking**: meal log entry, auto-classification (normal/underweight/severe)
-- **Health**: vaccination entry, health check updates
-- Alert cards highlighting at-risk children
-
-### Supervisor Dashboard
-- Cards: centres monitored, performance score, alerts, budget used
-- Centre list with performance indicators
-- Centre comparison bar chart
-- Malnutrition trend line graph
-- Task assignment to AWWs with status tracking
-- Parent complaints inbox
-- Report generation view
-
-### CDPO/DPO Dashboard
-- Block/district-level summary cards
-- **Budget section** (MAIN HIGHLIGHT): funds allocated, used, remaining with utilization donut chart
-- High-risk centre identification with color-coded list
-- District performance overview chart
-- Supervisor activity monitoring
-- Resource allocation tracking table
-
-### Shared Components
-- Sidebar navigation (Dashboard, Children, Attendance, Nutrition, Reports, Alerts, Feedback, Settings)
-- Notification bell with alerts/messages
-- Stat cards with icons and trend indicators
-- Recharts-powered graphs throughout
-
-## Navigation
-- Desktop: collapsible sidebar with role-appropriate menu items
-- Mobile: bottom tab bar with key actions
-- Role-based route protection — users only see their permitted screens
-
-## Pages Structure
-- `/` — Splash
-- `/login` — Role selection + login
-- `/parent/*` — Parent routes
-- `/aww/*` — AWW routes
-- `/supervisor/*` — Supervisor routes
-- `/cdpo/*` — CDPO routes
-- Each role gets: dashboard, children, attendance, nutrition, reports, alerts, feedback, settings
-
+## Navigation Changes
+- AWW: Dashboard, Children, Nutrition, Health, Maternal Care, Attendance, Reports, Community, Referrals, Settings
+- Supervisor: Dashboard, Centres, Inspections, Reports, Alerts, Settings
+- CDPO: Dashboard, Analytics, Budget, Training, Reports, Settings
+- Parent: Dashboard, My Child, Health, Attendance, Nutrition, Feedback
