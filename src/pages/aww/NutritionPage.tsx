@@ -1,164 +1,133 @@
-import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Apple, Plus, Utensils, Clock } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { Badge } from "@/components/ui/badge";
+import { Apple, Plus, Package, Calendar } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
-const meals = [
-  { id: "1", type: "Breakfast", items: "Khichdi, Milk", servings: 42, time: "9:00 AM" },
-  { id: "2", type: "Lunch", items: "Dal Rice, Sabzi, Egg", servings: 45, time: "12:30 PM" },
-  { id: "3", type: "Snack", items: "Banana, Biscuits", servings: 38, time: "3:00 PM" },
+const growthTrend = [
+  { month: "Jan", normal: 58, moderate: 15, severe: 5 },
+  { month: "Feb", normal: 60, moderate: 14, severe: 5 },
+  { month: "Mar", normal: 62, moderate: 13, severe: 4 },
+  { month: "Apr", normal: 63, moderate: 12, severe: 4 },
+  { month: "May", normal: 65, moderate: 11, severe: 3 },
+  { month: "Jun", normal: 66, moderate: 10, severe: 3 },
+];
+
+const mealLog = [
+  { date: "Today", type: "Lunch", items: "Khichdi, Egg, Banana", served: 58, icon: "🍛" },
+  { date: "Today", type: "Snack", items: "Chikki, Milk", served: 55, icon: "🥛" },
+  { date: "Yesterday", type: "Lunch", items: "Dal Rice, Vegetables", served: 52, icon: "🍚" },
+];
+
+const inventory = [
+  { item: "Rice", qty: "25 kg", status: "Sufficient", color: "text-success" },
+  { item: "Dal", qty: "8 kg", status: "Low", color: "text-warning" },
+  { item: "Eggs", qty: "120 units", status: "Sufficient", color: "text-success" },
+  { item: "Oil", qty: "2 L", status: "Critical", color: "text-destructive" },
+  { item: "Milk Powder", qty: "5 kg", status: "Sufficient", color: "text-success" },
 ];
 
 const weeklyMenu = [
-  { day: "Mon", breakfast: "Poha + Milk", lunch: "Dal Rice + Egg", snack: "Banana" },
-  { day: "Tue", breakfast: "Khichdi", lunch: "Chole Rice", snack: "Biscuit + Milk" },
-  { day: "Wed", breakfast: "Upma + Milk", lunch: "Sambar Rice + Egg", snack: "Apple" },
-  { day: "Thu", breakfast: "Daliya", lunch: "Rajma Rice", snack: "Groundnut Chikki" },
-  { day: "Fri", breakfast: "Suji Halwa", lunch: "Kadhi Rice + Egg", snack: "Banana + Milk" },
+  { day: "Mon", menu: "Khichdi + Egg + Fruit" },
+  { day: "Tue", menu: "Dal Rice + Vegetable Curry" },
+  { day: "Wed", menu: "Upma + Milk + Banana" },
+  { day: "Thu", menu: "Kheer + Chikki + Boiled Egg" },
+  { day: "Fri", menu: "Mixed Veg Pulao + Curd" },
+  { day: "Sat", menu: "Poha + Milk + Seasonal Fruit" },
 ];
 
-const supplements = [
-  { name: "Iron-Folic Acid", stock: 120, unit: "tablets" },
-  { name: "Vitamin A", stock: 45, unit: "drops" },
-  { name: "Take Home Ration", stock: 30, unit: "packets" },
-];
-
-export default function NutritionPage() {
-  const [open, setOpen] = useState(false);
-  const { toast } = useToast();
-
-  function handleLogMeal(e: React.FormEvent) {
-    e.preventDefault();
-    toast({ title: "Meal logged successfully!" });
-    setOpen(false);
-  }
-
+export default function AWWNutritionPage() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-5 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold">Nutrition</h1>
-          <p className="text-sm text-muted-foreground">Meal tracking & supplements</p>
+          <h1 className="text-xl font-bold">Nutrition & Feeding</h1>
+          <p className="text-sm text-muted-foreground">Growth monitoring, meals & inventory management</p>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button size="sm" className="rounded-xl gap-1">
-              <Plus className="h-4 w-4" /> Log Meal
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-sm">
-            <DialogHeader>
-              <DialogTitle>Log Meal Distribution</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleLogMeal} className="space-y-3">
-              <div className="space-y-1.5">
-                <Label>Meal Type</Label>
-                <Select required>
-                  <SelectTrigger><SelectValue placeholder="Select meal" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="breakfast">Breakfast</SelectItem>
-                    <SelectItem value="lunch">Lunch</SelectItem>
-                    <SelectItem value="snack">Snack</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label>Items Served</Label>
-                <Input placeholder="e.g. Khichdi, Milk" required />
-              </div>
-              <div className="space-y-1.5">
-                <Label>Number of Servings</Label>
-                <Input type="number" placeholder="e.g. 45" required />
-              </div>
-              <Button type="submit" className="w-full rounded-xl">Save</Button>
-            </form>
-          </DialogContent>
-        </Dialog>
+        <Button size="sm" className="gap-1.5"><Plus className="h-4 w-4" /> Log Meal</Button>
       </div>
 
-      {/* Today's Meals */}
-      <Card className="border-none shadow-sm">
+      <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base flex items-center gap-2">
-            <Utensils className="h-4 w-4 text-primary" />
-            Today's Meals
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {meals.map((meal) => (
-            <div key={meal.id} className="flex items-center justify-between p-3 rounded-xl bg-muted/50">
-              <div className="flex items-center gap-3">
-                <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Apple className="h-4 w-4 text-primary" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold">{meal.type}</p>
-                  <p className="text-xs text-muted-foreground">{meal.items}</p>
-                </div>
-              </div>
-              <div className="text-right">
-                <p className="text-sm font-bold">{meal.servings}</p>
-                <p className="text-[10px] text-muted-foreground flex items-center gap-0.5">
-                  <Clock className="h-2.5 w-2.5" /> {meal.time}
-                </p>
-              </div>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-
-      {/* Weekly Menu */}
-      <Card className="border-none shadow-sm">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">Weekly Menu</CardTitle>
+          <CardTitle className="text-sm font-semibold">Growth Monitoring Trend</CardTitle>
+          <p className="text-xs text-muted-foreground">
+            📈 This chart shows how children's nutritional status has changed over 6 months.
+            Rising green bars (Normal) indicate improvement. Target: Normal above 70%.
+          </p>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto -mx-4 px-4">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="border-b">
-                  <th className="text-left py-2 font-semibold text-muted-foreground">Day</th>
-                  <th className="text-left py-2 font-semibold text-muted-foreground">Breakfast</th>
-                  <th className="text-left py-2 font-semibold text-muted-foreground">Lunch</th>
-                  <th className="text-left py-2 font-semibold text-muted-foreground">Snack</th>
-                </tr>
-              </thead>
-              <tbody>
-                {weeklyMenu.map((row) => (
-                  <tr key={row.day} className="border-b last:border-0">
-                    <td className="py-2 font-semibold">{row.day}</td>
-                    <td className="py-2 text-muted-foreground">{row.breakfast}</td>
-                    <td className="py-2 text-muted-foreground">{row.lunch}</td>
-                    <td className="py-2 text-muted-foreground">{row.snack}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="h-[220px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={growthTrend}>
+                <XAxis dataKey="month" fontSize={12} />
+                <YAxis fontSize={12} />
+                <Tooltip />
+                <Bar dataKey="normal" stackId="a" fill="hsl(130, 45%, 40%)" name="Normal" />
+                <Bar dataKey="moderate" stackId="a" fill="hsl(40, 90%, 50%)" name="Moderate" />
+                <Bar dataKey="severe" stackId="a" fill="hsl(0, 72%, 51%)" name="Severe" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
         </CardContent>
       </Card>
 
-      {/* Supplements Stock */}
-      <Card className="border-none shadow-sm">
+      <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base">Supplement Stock</CardTitle>
+          <CardTitle className="text-sm font-semibold flex items-center gap-2">
+            <Apple className="h-4 w-4 text-primary" /> Meal Distribution Log
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          {supplements.map((s) => (
-            <div key={s.name} className="flex items-center justify-between p-2.5 rounded-xl bg-muted/50">
-              <p className="text-sm font-medium">{s.name}</p>
-              <span className={`text-sm font-bold ${s.stock < 50 ? "text-warning" : "text-primary"}`}>
-                {s.stock} {s.unit}
-              </span>
+          {mealLog.map((m, i) => (
+            <div key={i} className="flex items-center gap-3 p-3 rounded-lg bg-muted/30">
+              <span className="text-2xl">{m.icon}</span>
+              <div className="flex-1">
+                <p className="text-sm font-medium">{m.type} — {m.date}</p>
+                <p className="text-xs text-muted-foreground">{m.items}</p>
+              </div>
+              <Badge variant="outline" className="text-xs">{m.served} served</Badge>
             </div>
           ))}
         </CardContent>
       </Card>
+
+      <div className="grid md:grid-cols-2 gap-4">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <Calendar className="h-4 w-4 text-secondary" /> Weekly Menu
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {weeklyMenu.map((m, i) => (
+              <div key={i} className="flex items-center gap-3 p-2.5 rounded-lg bg-muted/30">
+                <span className="text-xs font-bold text-primary w-8">{m.day}</span>
+                <span className="text-sm">{m.menu}</span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <Package className="h-4 w-4 text-accent" /> Stock Inventory
+            </CardTitle>
+            <p className="text-xs text-muted-foreground">Reorder items marked Critical or Low</p>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {inventory.map((item, i) => (
+              <div key={i} className="flex items-center justify-between p-2.5 rounded-lg bg-muted/30">
+                <div>
+                  <p className="text-sm font-medium">{item.item}</p>
+                  <p className="text-xs text-muted-foreground">{item.qty}</p>
+                </div>
+                <span className={`text-xs font-semibold ${item.color}`}>{item.status}</span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
