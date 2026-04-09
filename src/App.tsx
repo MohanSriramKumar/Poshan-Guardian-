@@ -28,6 +28,9 @@ import AWWReferralsPage from "@/pages/aww/ReferralsPage";
 
 // Supervisor pages
 import CentresPage from "@/pages/supervisor/CentresPage";
+import SupervisorChildrenPage from "@/pages/supervisor/ChildrenPage";
+import SupervisorAttendancePage from "@/pages/supervisor/AttendancePage";
+import SupervisorNutritionPage from "@/pages/supervisor/NutritionPage";
 import InspectionsPage from "@/pages/supervisor/InspectionsPage";
 import PerformancePage from "@/pages/supervisor/PerformancePage";
 
