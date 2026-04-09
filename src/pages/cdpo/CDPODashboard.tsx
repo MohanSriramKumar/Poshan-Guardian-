@@ -3,7 +3,8 @@ import { BudgetCard } from "@/components/dashboard/BudgetCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Building2, Users, AlertTriangle, IndianRupee, TrendingUp, Shield } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LineChart, Line } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LineChart, Line, CartesianGrid, Legend } from "recharts";
+import { useNavigate } from "react-router-dom";
 
 const districtData = [
   { block: "Tambaram", score: 82, children: 1240 },
@@ -41,7 +42,11 @@ function getBarColor(score: number) {
   return "hsl(0, 72%, 51%)";
 }
 
+const TooltipStyle = { borderRadius: 12, border: "none", boxShadow: "0 4px 20px rgba(0,0,0,0.1)" };
+
 export default function CDPODashboard() {
+  const navigate = useNavigate();
+
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
@@ -59,25 +64,23 @@ export default function CDPODashboard() {
       <BudgetCard allocated={5000000} used={3250000} />
 
       <div className="grid md:grid-cols-2 gap-4">
-        <Card>
+        <Card className="border-none shadow-sm">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold">Block-wise Performance</CardTitle>
             <p className="text-xs text-muted-foreground">
-              📊 Performance scores combine attendance, nutrition outcomes, and record compliance.
-              🟢 80+ = Well-performing. 🟡 70-80 = Monitor closely. 🔴 Below 70 = Needs intervention plan.
+              📊 Performance scores combine attendance, nutrition, and record compliance. 🟢 80+ = Well-performing. 🔴 Below 70 = Needs intervention.
             </p>
           </CardHeader>
           <CardContent>
-            <div className="h-[220px]">
+            <div className="h-[240px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={districtData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(45, 20%, 88%)" />
                   <XAxis dataKey="block" fontSize={10} />
                   <YAxis fontSize={11} />
-                  <Tooltip />
-                  <Bar dataKey="score" radius={[6, 6, 0, 0]} name="Score %">
-                    {districtData.map((entry, i) => (
-                      <Cell key={i} fill={getBarColor(entry.score)} />
-                    ))}
+                  <Tooltip contentStyle={TooltipStyle} />
+                  <Bar dataKey="score" radius={[8, 8, 0, 0]} name="Score %">
+                    {districtData.map((entry, i) => <Cell key={i} fill={getBarColor(entry.score)} />)}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
@@ -85,23 +88,24 @@ export default function CDPODashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-none shadow-sm">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold">Fund Utilization Trend (₹ Lakhs)</CardTitle>
             <p className="text-xs text-muted-foreground">
-              💰 Blue line = allocated budget, saffron line = actual spending.
-              Gap between lines = unused funds. Aim for 85-95% utilization by year end.
+              💰 Blue = allocated, saffron = spent. Aim for 85-95% utilization by year end.
             </p>
           </CardHeader>
           <CardContent>
-            <div className="h-[220px]">
+            <div className="h-[240px]">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={fundTrend}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(45, 20%, 88%)" />
                   <XAxis dataKey="month" fontSize={11} />
                   <YAxis fontSize={11} />
-                  <Tooltip />
+                  <Tooltip contentStyle={TooltipStyle} />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
                   <Line type="monotone" dataKey="allocated" stroke="hsl(230, 60%, 50%)" strokeWidth={2} strokeDasharray="5 5" name="Allocated" />
-                  <Line type="monotone" dataKey="used" stroke="hsl(28, 100%, 45%)" strokeWidth={2} dot={{ r: 4 }} name="Used" />
+                  <Line type="monotone" dataKey="used" stroke="hsl(28, 100%, 45%)" strokeWidth={2.5} dot={{ r: 5, fill: "hsl(28, 100%, 45%)" }} name="Used" />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -109,42 +113,31 @@ export default function CDPODashboard() {
         </Card>
       </div>
 
-      {/* Supervisor Scorecards */}
-      <Card>
+      <Card className="border-none shadow-sm">
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <Shield className="h-4 w-4 text-accent" /> Supervisor Performance
-          </CardTitle>
+          <CardTitle className="text-sm font-semibold flex items-center gap-2"><Shield className="h-4 w-4 text-accent" /> Supervisor Performance</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           {supervisorScores.map((s, i) => (
-            <div key={i} className="flex items-center gap-3 p-3 rounded-lg bg-muted/30">
+            <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-muted/30 hover:bg-muted/50 transition-colors">
               <div className="flex-1">
                 <p className="text-sm font-medium">{s.name}</p>
                 <p className="text-xs text-muted-foreground">{s.block} · {s.centres} centres</p>
               </div>
-              <p className={`text-lg font-bold ${getBarColor(s.score).includes("130") ? "text-success" : getBarColor(s.score).includes("40") ? "text-warning" : "text-destructive"}`}>
-                {s.score}%
-              </p>
+              <p className="text-lg font-bold" style={{ color: getBarColor(s.score) }}>{s.score}%</p>
             </div>
           ))}
         </CardContent>
       </Card>
 
-      {/* High Risk */}
-      <Card>
+      <Card className="border-none shadow-sm">
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-destructive" /> High-Risk Centres
-          </CardTitle>
+          <CardTitle className="text-sm font-semibold flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-destructive" /> High-Risk Centres</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           {highRiskCentres.map((c, i) => (
-            <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
-              <div>
-                <p className="text-sm font-medium">{c.name}</p>
-                <p className="text-xs text-muted-foreground">{c.reason}</p>
-              </div>
+            <div key={i} className="flex items-center justify-between p-3 rounded-xl bg-muted/30">
+              <div><p className="text-sm font-medium">{c.name}</p><p className="text-xs text-muted-foreground">{c.reason}</p></div>
               <Badge className={`text-[10px] border-0 ${c.color}`}>{c.risk}</Badge>
             </div>
           ))}

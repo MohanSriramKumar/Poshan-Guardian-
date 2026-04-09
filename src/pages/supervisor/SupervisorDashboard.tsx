@@ -2,7 +2,8 @@ import { StatCard } from "@/components/dashboard/StatCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Building2, TrendingUp, AlertTriangle, CheckCircle, Users, Eye, ClipboardList } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, Cell } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, Cell, CartesianGrid, Legend } from "recharts";
+import { useNavigate } from "react-router-dom";
 
 const centrePerformance = [
   { name: "Lotus Nagar", score: 92 },
@@ -40,7 +41,11 @@ function getBarColor(score: number) {
   return "hsl(0, 72%, 51%)";
 }
 
+const TooltipStyle = { borderRadius: 12, border: "none", boxShadow: "0 4px 20px rgba(0,0,0,0.1)" };
+
 export default function SupervisorDashboard() {
+  const navigate = useNavigate();
+
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
@@ -56,25 +61,23 @@ export default function SupervisorDashboard() {
       </div>
 
       <div className="grid md:grid-cols-2 gap-4">
-        <Card>
+        <Card className="border-none shadow-sm">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold">Centre-wise Performance</CardTitle>
             <p className="text-xs text-muted-foreground">
-              📊 Each bar shows a centre's overall score (attendance + nutrition + record-keeping). 
-              🟢 Above 80 = Excellent. 🟡 70-80 = Needs attention. 🔴 Below 70 = Intervention needed.
+              📊 Each bar shows a centre's overall score. 🟢 80+ = Excellent. 🟡 70-80 = Needs attention. 🔴 Below 70 = Intervention needed.
             </p>
           </CardHeader>
           <CardContent>
-            <div className="h-[240px]">
+            <div className="h-[260px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={centrePerformance}>
-                  <XAxis dataKey="name" fontSize={10} angle={-20} textAnchor="end" height={50} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(45, 20%, 88%)" />
+                  <XAxis dataKey="name" fontSize={10} angle={-15} textAnchor="end" height={50} />
                   <YAxis fontSize={11} />
-                  <Tooltip />
-                  <Bar dataKey="score" radius={[6, 6, 0, 0]} name="Score %">
-                    {centrePerformance.map((entry, i) => (
-                      <Cell key={i} fill={getBarColor(entry.score)} />
-                    ))}
+                  <Tooltip contentStyle={TooltipStyle} />
+                  <Bar dataKey="score" radius={[8, 8, 0, 0]} name="Score %">
+                    {centrePerformance.map((entry, i) => <Cell key={i} fill={getBarColor(entry.score)} />)}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
@@ -82,23 +85,22 @@ export default function SupervisorDashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-none shadow-sm">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold">Malnutrition Trend</CardTitle>
             <p className="text-xs text-muted-foreground">
-              📉 Track the number of malnourished children across all centres over time.
-              A declining trend means your interventions (meal programs, referrals) are working.
-              Spikes indicate new cases or seasonal factors needing investigation.
+              📉 Declining cases means interventions are working. Spikes indicate new cases needing investigation.
             </p>
           </CardHeader>
           <CardContent>
-            <div className="h-[240px]">
+            <div className="h-[260px]">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={malnutritionTrend}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(45, 20%, 88%)" />
                   <XAxis dataKey="month" fontSize={11} />
                   <YAxis fontSize={11} />
-                  <Tooltip />
-                  <Line type="monotone" dataKey="cases" stroke="hsl(0, 72%, 51%)" strokeWidth={2} dot={{ r: 4 }} name="Cases" />
+                  <Tooltip contentStyle={TooltipStyle} />
+                  <Line type="monotone" dataKey="cases" stroke="hsl(0, 72%, 51%)" strokeWidth={2.5} dot={{ r: 5, fill: "hsl(0, 72%, 51%)" }} name="Cases" />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -106,8 +108,7 @@ export default function SupervisorDashboard() {
         </Card>
       </div>
 
-      {/* Recent Inspections */}
-      <Card>
+      <Card className="border-none shadow-sm">
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-semibold flex items-center gap-2">
             <Eye className="h-4 w-4 text-secondary" /> Recent Inspections
@@ -115,7 +116,7 @@ export default function SupervisorDashboard() {
         </CardHeader>
         <CardContent className="space-y-2">
           {recentInspections.map((insp, i) => (
-            <div key={i} className="flex items-center gap-3 p-3 rounded-lg bg-muted/30">
+            <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-muted/30 cursor-pointer hover:bg-muted/50 transition-colors" onClick={() => navigate("/supervisor/inspections")}>
               <div className="flex-1">
                 <p className="text-sm font-medium">{insp.centre}</p>
                 <p className="text-xs text-muted-foreground">{insp.date} · {insp.issues} issues found</p>
@@ -129,8 +130,7 @@ export default function SupervisorDashboard() {
         </CardContent>
       </Card>
 
-      {/* Complaints */}
-      <Card>
+      <Card className="border-none shadow-sm">
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-semibold flex items-center gap-2">
             <ClipboardList className="h-4 w-4 text-warning" /> Parent Complaints
@@ -138,15 +138,13 @@ export default function SupervisorDashboard() {
         </CardHeader>
         <CardContent className="space-y-2">
           {complaints.map((c, i) => (
-            <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30">
+            <div key={i} className="flex items-start gap-3 p-3 rounded-xl bg-muted/30">
               <div className="flex-1">
                 <p className="text-sm font-medium">{c.from} — {c.centre}</p>
                 <p className="text-xs text-muted-foreground">{c.text}</p>
                 <p className="text-[10px] text-muted-foreground mt-1">{c.date}</p>
               </div>
-              <Badge variant="outline" className={`text-[10px] ${c.status === "Open" ? "text-destructive" : "text-success"}`}>
-                {c.status}
-              </Badge>
+              <Badge variant="outline" className={`text-[10px] ${c.status === "Open" ? "text-destructive" : "text-success"}`}>{c.status}</Badge>
             </div>
           ))}
         </CardContent>

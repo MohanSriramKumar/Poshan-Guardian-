@@ -28,6 +28,9 @@ import AWWReferralsPage from "@/pages/aww/ReferralsPage";
 
 // Supervisor pages
 import CentresPage from "@/pages/supervisor/CentresPage";
+import SupervisorChildrenPage from "@/pages/supervisor/ChildrenPage";
+import SupervisorAttendancePage from "@/pages/supervisor/AttendancePage";
+import SupervisorNutritionPage from "@/pages/supervisor/NutritionPage";
 import InspectionsPage from "@/pages/supervisor/InspectionsPage";
 import PerformancePage from "@/pages/supervisor/PerformancePage";
 
@@ -98,6 +101,9 @@ const App = () => (
             {/* Supervisor Routes */}
             <Route path="/supervisor/dashboard" element={<P><SupervisorDashboard /></P>} />
             <Route path="/supervisor/centres" element={<P><CentresPage /></P>} />
+            <Route path="/supervisor/children" element={<P><SupervisorChildrenPage /></P>} />
+            <Route path="/supervisor/attendance" element={<P><SupervisorAttendancePage /></P>} />
+            <Route path="/supervisor/nutrition" element={<P><SupervisorNutritionPage /></P>} />
             <Route path="/supervisor/inspections" element={<P><InspectionsPage /></P>} />
             <Route path="/supervisor/performance" element={<P><PerformancePage /></P>} />
             <Route path="/supervisor/alerts" element={<P><AlertsPage /></P>} />
