@@ -27,6 +27,9 @@ const awwNav: NavItem[] = [
 const supervisorNav: NavItem[] = [
   { label: "Dashboard", icon: LayoutDashboard, path: "dashboard" },
   { label: "Centres", icon: Building2, path: "centres" },
+  { label: "Children", icon: Baby, path: "children" },
+  { label: "Attendance", icon: CalendarCheck, path: "attendance" },
+  { label: "Nutrition", icon: Apple, path: "nutrition" },
   { label: "Inspections", icon: ClipboardList, path: "inspections" },
   { label: "Performance", icon: BarChart3, path: "performance" },
   { label: "Alerts", icon: Bell, path: "alerts" },
