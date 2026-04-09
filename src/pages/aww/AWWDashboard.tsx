@@ -1,7 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { Baby, CalendarCheck, Apple, AlertTriangle, HeartPulse, BookOpen, ClipboardList } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, CartesianGrid } from "recharts";
+import { useNavigate } from "react-router-dom";
 
 const nutritionData = [
   { name: "Normal", value: 62, fill: "hsl(130, 45%, 40%)" },
@@ -28,12 +29,16 @@ const tasks = [
 ];
 
 const alerts = [
-  { child: "Aarav K.", issue: "Severe underweight — needs referral", color: "text-destructive" },
-  { child: "Priya M.", issue: "Missed 3 vaccinations", color: "text-warning" },
-  { child: "Rahul S.", issue: "Absent for 5 consecutive days", color: "text-primary" },
+  { child: "Aarav K.", issue: "Severe underweight — needs referral", color: "text-destructive", path: "/aww/referrals" },
+  { child: "Priya M.", issue: "Missed 3 vaccinations", color: "text-warning", path: "/aww/health" },
+  { child: "Rahul S.", issue: "Absent for 5 consecutive days", color: "text-primary", path: "/aww/attendance" },
 ];
 
+const CustomTooltipStyle = { borderRadius: 12, border: "none", boxShadow: "0 4px 20px rgba(0,0,0,0.1)" };
+
 export default function AWWDashboard() {
+  const navigate = useNavigate();
+
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
@@ -44,12 +49,12 @@ export default function AWWDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <StatCard title="Total Children" value="88" icon={Baby} trend="+3 this month" />
         <StatCard title="Attendance Today" value="72%" icon={CalendarCheck} trend="45 of 63 present" />
-        <StatCard title="At-Risk Children" value="5" icon={AlertTriangle} trend="2 severe, 3 moderate" />
-        <StatCard title="Meals Served Today" value="58" icon={Apple} trend="Lunch completed" />
+        <StatCard title="At-Risk Children" value="5" icon={AlertTriangle} trend="2 severe, 3 moderate" colorClass="bg-destructive/10 text-destructive" />
+        <StatCard title="Meals Served Today" value="58" icon={Apple} trend="Lunch completed" colorClass="bg-secondary/10 text-secondary" />
       </div>
 
       <div className="grid md:grid-cols-2 gap-4">
-        <Card>
+        <Card className="border-none shadow-sm">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold">Nutrition Status Distribution</CardTitle>
             <p className="text-xs text-muted-foreground">
@@ -59,23 +64,23 @@ export default function AWWDashboard() {
             </p>
           </CardHeader>
           <CardContent>
-            <div className="h-[220px]">
+            <div className="h-[240px]">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={nutritionData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
+                  <Pie data={nutritionData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={85} innerRadius={40} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`} paddingAngle={2}>
                     {nutritionData.map((entry, i) => (
                       <Cell key={i} fill={entry.fill} />
                     ))}
                   </Pie>
-                  <Tooltip />
-                  <Legend />
+                  <Tooltip contentStyle={CustomTooltipStyle} />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-none shadow-sm">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold">Weekly Attendance Trend</CardTitle>
             <p className="text-xs text-muted-foreground">
@@ -85,13 +90,14 @@ export default function AWWDashboard() {
             </p>
           </CardHeader>
           <CardContent>
-            <div className="h-[220px]">
+            <div className="h-[240px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={attendanceWeek}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(45, 20%, 88%)" />
                   <XAxis dataKey="day" fontSize={12} />
                   <YAxis fontSize={12} />
-                  <Tooltip />
-                  <Bar dataKey="present" fill="hsl(28, 100%, 45%)" radius={[6, 6, 0, 0]} />
+                  <Tooltip contentStyle={CustomTooltipStyle} />
+                  <Bar dataKey="present" fill="hsl(28, 100%, 45%)" radius={[8, 8, 0, 0]} name="Present" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -100,7 +106,7 @@ export default function AWWDashboard() {
       </div>
 
       <div className="grid md:grid-cols-2 gap-4">
-        <Card>
+        <Card className="border-none shadow-sm">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-destructive" /> Critical Alerts
@@ -108,7 +114,7 @@ export default function AWWDashboard() {
           </CardHeader>
           <CardContent className="space-y-3">
             {alerts.map((a, i) => (
-              <div key={i} className="flex items-start gap-3 p-2.5 rounded-lg bg-muted/50">
+              <div key={i} className="flex items-start gap-3 p-2.5 rounded-xl bg-muted/50 cursor-pointer hover:bg-muted/70 transition-colors" onClick={() => navigate(a.path)}>
                 <div className={`mt-0.5 h-2 w-2 rounded-full shrink-0 ${a.color === "text-destructive" ? "bg-destructive" : a.color === "text-warning" ? "bg-warning" : "bg-primary"}`} />
                 <div>
                   <p className="text-sm font-medium">{a.child}</p>
@@ -119,7 +125,7 @@ export default function AWWDashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-none shadow-sm">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <ClipboardList className="h-4 w-4 text-secondary" /> Today's Tasks
@@ -127,7 +133,7 @@ export default function AWWDashboard() {
           </CardHeader>
           <CardContent className="space-y-2">
             {tasks.map((t) => (
-              <div key={t.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50">
+              <div key={t.id} className="flex items-center gap-3 p-2 rounded-xl hover:bg-muted/50 transition-colors">
                 <div className={`h-4 w-4 rounded border-2 flex items-center justify-center ${t.done ? "bg-secondary border-secondary" : "border-muted-foreground/30"}`}>
                   {t.done && <span className="text-secondary-foreground text-[10px]">✓</span>}
                 </div>
@@ -144,10 +150,10 @@ export default function AWWDashboard() {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatCard title="Home Visits" value="12" icon={HeartPulse} trend="This month" />
-        <StatCard title="Pre-School Sessions" value="18" icon={BookOpen} trend="Activities done" />
-        <StatCard title="Pregnant Women" value="6" icon={Baby} trend="Under monitoring" />
-        <StatCard title="Pending Referrals" value="2" icon={AlertTriangle} trend="Action needed" />
+        <StatCard title="Home Visits" value="12" icon={HeartPulse} trend="This month" colorClass="bg-primary/10 text-primary" />
+        <StatCard title="Pre-School Sessions" value="18" icon={BookOpen} trend="Activities done" colorClass="bg-secondary/10 text-secondary" />
+        <StatCard title="Pregnant Women" value="6" icon={Baby} trend="Under monitoring" colorClass="bg-warning/10 text-warning" />
+        <StatCard title="Pending Referrals" value="2" icon={AlertTriangle} trend="Action needed" colorClass="bg-destructive/10 text-destructive" />
       </div>
     </div>
   );
