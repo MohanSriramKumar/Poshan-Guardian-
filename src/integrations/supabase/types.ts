@@ -353,6 +353,65 @@ export type Database = {
           },
         ]
       }
+      monthly_reports: {
+        Row: {
+          aww_user_id: string
+          category: string
+          centre_id: string | null
+          created_at: string
+          description: string | null
+          id: string
+          photo_urls: string[] | null
+          report_month: number
+          report_year: number
+          reviewer_id: string | null
+          reviewer_notes: string | null
+          score: number | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          aww_user_id: string
+          category: string
+          centre_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          photo_urls?: string[] | null
+          report_month: number
+          report_year: number
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          score?: number | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          aww_user_id?: string
+          category?: string
+          centre_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          photo_urls?: string[] | null
+          report_month?: number
+          report_year?: number
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          score?: number | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "monthly_reports_centre_id_fkey"
+            columns: ["centre_id"]
+            isOneToOne: false
+            referencedRelation: "centres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           centre_id: string | null
