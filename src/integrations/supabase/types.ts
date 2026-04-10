@@ -174,36 +174,45 @@ export type Database = {
       children: {
         Row: {
           aadhaar_number: string | null
+          address: string | null
           centre_id: string | null
           created_at: string
           date_of_birth: string
           full_name: string
           gender: string
+          guardian_name: string | null
           id: string
+          mobile_number: string | null
           parent_id: string | null
           photo_url: string | null
           updated_at: string
         }
         Insert: {
           aadhaar_number?: string | null
+          address?: string | null
           centre_id?: string | null
           created_at?: string
           date_of_birth: string
           full_name: string
           gender: string
+          guardian_name?: string | null
           id?: string
+          mobile_number?: string | null
           parent_id?: string | null
           photo_url?: string | null
           updated_at?: string
         }
         Update: {
           aadhaar_number?: string | null
+          address?: string | null
           centre_id?: string | null
           created_at?: string
           date_of_birth?: string
           full_name?: string
           gender?: string
+          guardian_name?: string | null
           id?: string
+          mobile_number?: string | null
           parent_id?: string | null
           photo_url?: string | null
           updated_at?: string
