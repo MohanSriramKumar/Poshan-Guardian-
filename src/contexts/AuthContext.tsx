@@ -76,7 +76,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
     if (error) throw error;
     if (data.user) {
-      await supabase.from("user_roles").insert({ user_id: data.user.id, role });
+      // Only 'parent' role can be self-assigned; other roles require admin assignment
+      if (role === "parent") {
+        await supabase.from("user_roles").insert({ user_id: data.user.id, role });
+      } else {
+        // Non-parent roles must be assigned by a supervisor/CDPO via the assign_user_role RPC
+        const { error: roleError } = await supabase.rpc("assign_user_role", {
+          _user_id: data.user.id,
+          _role: role,
+        });
+        if (roleError) throw new Error("Role assignment requires approval from a supervisor or CDPO.");
+      }
       await supabase.from("profiles").insert({ id: data.user.id, full_name: fullName });
       setRole(role);
     }
