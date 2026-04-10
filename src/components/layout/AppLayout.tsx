@@ -3,7 +3,7 @@ import { useNavigate, useLocation, Link } from "react-router-dom";
 import {
   LayoutDashboard, Users, CalendarCheck, Apple, FileText, Bell, MessageSquare, Settings, LogOut,
   Sprout, HeartPulse, Baby, BookOpen, Home, MapPin, AlertTriangle, Building2, BarChart3,
-  Wallet, GraduationCap, Shield, ClipboardList,
+  Wallet, GraduationCap, Shield, ClipboardList, Camera, Eye,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ const awwNav: NavItem[] = [
   { label: "Community", icon: Home, path: "community" },
   { label: "Referrals", icon: AlertTriangle, path: "referrals" },
   { label: "Reports", icon: FileText, path: "reports" },
+  { label: "Monthly Tasks", icon: Camera, path: "monthly-reports" },
   { label: "Settings", icon: Settings, path: "settings" },
 ];
 
@@ -34,6 +35,7 @@ const supervisorNav: NavItem[] = [
   { label: "Performance", icon: BarChart3, path: "performance" },
   { label: "Alerts", icon: Bell, path: "alerts" },
   { label: "Reports", icon: FileText, path: "reports" },
+  { label: "Review Reports", icon: Eye, path: "review-reports" },
   { label: "Settings", icon: Settings, path: "settings" },
 ];
 

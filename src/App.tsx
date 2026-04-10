@@ -25,6 +25,7 @@ import AWWHealthPage from "@/pages/aww/HealthPage";
 import AWWMaternalCarePage from "@/pages/aww/MaternalCarePage";
 import AWWCommunityPage from "@/pages/aww/CommunityPage";
 import AWWReferralsPage from "@/pages/aww/ReferralsPage";
+import AWWMonthlyReportsPage from "@/pages/aww/MonthlyReportsPage";
 
 // Supervisor pages
 import CentresPage from "@/pages/supervisor/CentresPage";
@@ -33,6 +34,7 @@ import SupervisorAttendancePage from "@/pages/supervisor/AttendancePage";
 import SupervisorNutritionPage from "@/pages/supervisor/NutritionPage";
 import InspectionsPage from "@/pages/supervisor/InspectionsPage";
 import PerformancePage from "@/pages/supervisor/PerformancePage";
+import ReviewReportsPage from "@/pages/supervisor/ReviewReportsPage";
 
 // CDPO pages
 import AnalyticsPage from "@/pages/cdpo/AnalyticsPage";
@@ -96,6 +98,7 @@ const App = () => (
             <Route path="/aww/community" element={<P><AWWCommunityPage /></P>} />
             <Route path="/aww/referrals" element={<P><AWWReferralsPage /></P>} />
             <Route path="/aww/reports" element={<P><ReportsPage /></P>} />
+            <Route path="/aww/monthly-reports" element={<P><AWWMonthlyReportsPage /></P>} />
             <Route path="/aww/settings" element={<P><SettingsPage /></P>} />
 
             {/* Supervisor Routes */}
@@ -108,6 +111,7 @@ const App = () => (
             <Route path="/supervisor/performance" element={<P><PerformancePage /></P>} />
             <Route path="/supervisor/alerts" element={<P><AlertsPage /></P>} />
             <Route path="/supervisor/reports" element={<P><ReportsPage /></P>} />
+            <Route path="/supervisor/review-reports" element={<P><ReviewReportsPage /></P>} />
             <Route path="/supervisor/settings" element={<P><SettingsPage /></P>} />
 
             {/* CDPO Routes */}
