@@ -1,5 +1,6 @@
 import { useAuth, type UserRole } from "@/contexts/AuthContext";
 import { useNavigate, useLocation, Link } from "react-router-dom";
+import PoshanAssistant from "@/components/PoshanAssistant";
 import {
   LayoutDashboard, Users, CalendarCheck, Apple, FileText, Bell, MessageSquare, Settings, LogOut,
   Sprout, HeartPulse, Baby, BookOpen, Home, MapPin, AlertTriangle, Building2, BarChart3,
@@ -155,6 +156,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
           );
         })}
       </nav>
+      {(role === "cdpo" || role === "supervisor") && <PoshanAssistant />}
     </div>
   );
 }
