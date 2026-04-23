@@ -1,4 +1,6 @@
 import { StatCard } from "@/components/dashboard/StatCard";
+import { AiCenterScoring } from "@/components/dashboard/AiCenterScoring";
+import { AiFraudDetection } from "@/components/dashboard/AiFraudDetection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Building2, TrendingUp, AlertTriangle, CheckCircle, Users, Eye, ClipboardList } from "lucide-react";
@@ -106,6 +108,11 @@ export default function SupervisorDashboard() {
             </div>
           </CardContent>
         </Card>
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-4">
+        <AiCenterScoring />
+        <AiFraudDetection />
       </div>
 
       <Card className="border-none shadow-sm">

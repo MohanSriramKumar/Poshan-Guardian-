@@ -4,51 +4,51 @@
 
 @layer base {
   :root {
-    /* Civic Bloom — Saffron + Green + Navy */
-    --background: 45 100% 97%;
-    --foreground: 230 30% 15%;
+    /* Serene Scholar — Teal + Sand + Alert Red + Cream */
+    --background: 210 17% 98%;
+    --foreground: 220 20% 25%;
 
     --card: 0 0% 100%;
-    --card-foreground: 230 30% 15%;
+    --card-foreground: 220 20% 25%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 230 30% 15%;
+    --popover-foreground: 220 20% 25%;
 
-    --primary: 28 100% 45%;
+    --primary: 173 58% 39%; /* Soft Teal #2A9D8F */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 130 45% 35%;
-    --secondary-foreground: 0 0% 100%;
+    --secondary: 43 74% 66%; /* Warm Sand #E9C46A */
+    --secondary-foreground: 220 20% 15%;
 
-    --muted: 45 40% 95%;
-    --muted-foreground: 230 10% 45%;
+    --muted: 210 15% 92%;
+    --muted-foreground: 220 15% 45%;
 
-    --accent: 230 60% 25%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 173 30% 85%;
+    --accent-foreground: 173 58% 30%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 12 76% 61%; /* Alert Red #E76F51 */
     --destructive-foreground: 0 0% 100%;
 
-    --warning: 40 90% 50%;
+    --warning: 43 74% 66%;
     --warning-foreground: 40 90% 15%;
 
     --success: 130 45% 40%;
     --success-foreground: 0 0% 100%;
 
-    --border: 45 20% 88%;
-    --input: 45 20% 88%;
-    --ring: 28 100% 45%;
+    --border: 210 15% 85%;
+    --input: 210 15% 85%;
+    --ring: 173 58% 39%;
 
-    --radius: 0.875rem;
+    --radius: 1rem;
 
-    --sidebar-background: 230 50% 18%;
-    --sidebar-foreground: 45 20% 92%;
-    --sidebar-primary: 28 100% 50%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 230 40% 25%;
-    --sidebar-accent-foreground: 45 20% 95%;
-    --sidebar-border: 230 40% 22%;
-    --sidebar-ring: 28 100% 50%;
+    --sidebar-background: 173 58% 25%;
+    --sidebar-foreground: 210 17% 95%;
+    --sidebar-primary: 43 74% 66%;
+    --sidebar-primary-foreground: 220 20% 15%;
+    --sidebar-accent: 173 40% 30%;
+    --sidebar-accent-foreground: 210 17% 98%;
+    --sidebar-border: 173 40% 20%;
+    --sidebar-ring: 43 74% 66%;
   }
 
   .dark {

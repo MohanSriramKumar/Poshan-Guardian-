@@ -1,4 +1,6 @@
 import { StatCard } from "@/components/dashboard/StatCard";
+import { AiRecommendations } from "@/components/dashboard/AiRecommendations";
+import { WeeklyDietPlan } from "@/components/dashboard/WeeklyDietPlan";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Baby, TrendingUp, AlertTriangle, Syringe, CalendarCheck } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
@@ -20,9 +22,15 @@ const announcements = [
 export default function ParentDashboard() {
   return (
     <div className="space-y-6 animate-fade-in">
-      <div>
-        <h1 className="text-xl font-bold">Welcome back! 👋</h1>
-        <p className="text-sm text-muted-foreground">Your child's health at a glance</p>
+      <div className="flex justify-between items-start">
+        <div>
+          <h1 className="text-xl font-bold">Welcome back! 👋</h1>
+          <p className="text-sm text-muted-foreground">Your child's health at a glance</p>
+        </div>
+        <div className="bg-orange-100/80 border border-orange-200 text-orange-700 px-3 py-1.5 rounded-lg flex items-center gap-2 max-w-[180px] shadow-sm">
+          <AlertTriangle className="h-4 w-4 shrink-0" />
+          <p className="text-xs font-semibold leading-tight">Medium Malnutrition Risk Detected</p>
+        </div>
       </div>
 
       <Card className="bg-gradient-to-r from-primary/5 to-accent/10">
@@ -33,7 +41,7 @@ export default function ParentDashboard() {
           <div>
             <p className="font-bold">Aarav Kumar</p>
             <p className="text-xs text-muted-foreground">Age: 2 years 4 months • Male</p>
-            <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-success/15 text-success text-xs font-medium">Normal Weight</span>
+            <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-orange-100 text-orange-600 text-xs font-medium">Medium Risk — Low weight gain</span>
           </div>
         </CardContent>
       </Card>
@@ -67,6 +75,15 @@ export default function ParentDashboard() {
           </div>
         </CardContent>
       </Card>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <WeeklyDietPlan />
+        <AiRecommendations 
+          childName="Aarav" 
+          ageText="2 years 4 months" 
+          weightStatus="Underweight" 
+        />
+      </div>
 
       <Card className="border-l-4 border-l-destructive">
         <CardContent className="p-4 flex items-center gap-3">

@@ -7,8 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Baby, Search, Plus, TrendingUp, TrendingDown, Phone, MapPin, User } from "lucide-react";
+import { Baby, Search, Plus, TrendingUp, TrendingDown, Phone, MapPin, User, Mic } from "lucide-react";
 import { toast } from "sonner";
+import { AiVoiceDictation } from "@/components/dashboard/AiVoiceDictation";
 
 interface Child {
   id: number;
@@ -140,6 +141,15 @@ export default function AWWChildrenPage() {
     toast.success("Child registered successfully!");
   }
 
+  const handleVoiceData = (data: any) => {
+    const form = document.getElementById("add-child-form") as HTMLFormElement;
+    if (form) {
+      if (data.name) (form.elements.namedItem("name") as HTMLInputElement).value = data.name;
+      if (data.weight) (form.elements.namedItem("weight") as HTMLInputElement).value = data.weight;
+      if (data.height) (form.elements.namedItem("height") as HTMLInputElement).value = data.height;
+    }
+  };
+
   return (
     <div className="space-y-5 animate-fade-in">
       <div className="flex items-center justify-between">
@@ -157,7 +167,8 @@ export default function AWWChildrenPage() {
             <DialogHeader>
               <DialogTitle>Register New Child</DialogTitle>
             </DialogHeader>
-            <form onSubmit={handleAddChild} className="space-y-3">
+            <AiVoiceDictation onDataExtracted={handleVoiceData} />
+            <form id="add-child-form" onSubmit={handleAddChild} className="space-y-3">
               <div className="space-y-1.5">
                 <Label>Child's Full Name</Label>
                 <Input name="name" placeholder="Child's full name" required />

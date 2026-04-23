@@ -53,7 +53,6 @@ const cdpoNav: NavItem[] = [
 const parentNav: NavItem[] = [
   { label: "Dashboard", icon: LayoutDashboard, path: "dashboard" },
   { label: "My Child", icon: Baby, path: "children" },
-  { label: "Health", icon: HeartPulse, path: "health" },
   { label: "Attendance", icon: CalendarCheck, path: "attendance" },
   { label: "Nutrition", icon: Apple, path: "nutrition" },
   { label: "Feedback", icon: MessageSquare, path: "feedback" },

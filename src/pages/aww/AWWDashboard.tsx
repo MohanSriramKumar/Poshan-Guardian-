@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { AiHighRiskTracking } from "@/components/dashboard/AiHighRiskTracking";
 import { Baby, CalendarCheck, Apple, AlertTriangle, HeartPulse, BookOpen, ClipboardList } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, CartesianGrid } from "recharts";
 import { useNavigate } from "react-router-dom";
@@ -106,24 +107,7 @@ export default function AWWDashboard() {
       </div>
 
       <div className="grid md:grid-cols-2 gap-4">
-        <Card className="border-none shadow-sm">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-destructive" /> Critical Alerts
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {alerts.map((a, i) => (
-              <div key={i} className="flex items-start gap-3 p-2.5 rounded-xl bg-muted/50 cursor-pointer hover:bg-muted/70 transition-colors" onClick={() => navigate(a.path)}>
-                <div className={`mt-0.5 h-2 w-2 rounded-full shrink-0 ${a.color === "text-destructive" ? "bg-destructive" : a.color === "text-warning" ? "bg-warning" : "bg-primary"}`} />
-                <div>
-                  <p className="text-sm font-medium">{a.child}</p>
-                  <p className="text-xs text-muted-foreground">{a.issue}</p>
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+        <AiHighRiskTracking />
 
         <Card className="border-none shadow-sm">
           <CardHeader className="pb-2">
