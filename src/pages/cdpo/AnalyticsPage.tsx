@@ -17,10 +17,10 @@ const blockComparison = [
 ];
 
 const malnutritionByBlock = [
-  { name: "Normal", value: 9200, fill: "hsl(130, 45%, 40%)" },
-  { name: "Moderate", value: 1850, fill: "hsl(40, 90%, 50%)" },
-  { name: "Severe", value: 720, fill: "hsl(0, 72%, 51%)" },
-  { name: "Overweight", value: 400, fill: "hsl(230, 60%, 50%)" },
+  { name: "Normal", value: 9200, fill: "hsl(173, 100%, 24%)" },
+  { name: "Moderate", value: 1850, fill: "hsl(43, 74%, 66%)" },
+  { name: "Severe", value: 720, fill: "hsl(0, 84%, 60%)" },
+  { name: "Overweight", value: 400, fill: "hsl(235, 66%, 30%)" },
 ];
 
 const totalChildren = malnutritionByBlock.reduce((s, d) => s + d.value, 0);
@@ -60,9 +60,9 @@ export default function AnalyticsPage() {
                   <YAxis fontSize={11} />
                   <Tooltip />
                   <Legend wrapperStyle={{ fontSize: 10 }} />
-                  <Bar dataKey="attendance" fill="hsl(28, 100%, 45%)" name="Attendance %" radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="nutrition" fill="hsl(130, 45%, 40%)" name="Nutrition %" radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="records" fill="hsl(230, 60%, 50%)" name="Records %" radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="attendance" fill="hsl(21, 100%, 45%)" name="Attendance %" radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="nutrition" fill="hsl(173, 100%, 24%)" name="Nutrition %" radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="records" fill="hsl(235, 66%, 30%)" name="Records %" radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -118,8 +118,8 @@ export default function AnalyticsPage() {
                 <YAxis fontSize={11} />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Line type="monotone" dataKey="malnutrition" stroke="hsl(0, 72%, 51%)" strokeWidth={2} dot={{ r: 4 }} name="Malnutrition %" />
-                <Line type="monotone" dataKey="attendance" stroke="hsl(230, 60%, 50%)" strokeWidth={2} dot={{ r: 4 }} name="Attendance %" />
+                <Line type="monotone" dataKey="malnutrition" stroke="hsl(0, 84%, 60%)" strokeWidth={2} dot={{ r: 4 }} name="Malnutrition %" />
+                <Line type="monotone" dataKey="attendance" stroke="hsl(235, 66%, 30%)" strokeWidth={2} dot={{ r: 4 }} name="Attendance %" />
               </LineChart>
             </ResponsiveContainer>
           </div>

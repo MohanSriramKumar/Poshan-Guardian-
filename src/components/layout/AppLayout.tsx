@@ -4,10 +4,11 @@ import PoshanAssistant from "@/components/PoshanAssistant";
 import {
   LayoutDashboard, Users, CalendarCheck, Apple, FileText, Bell, MessageSquare, Settings, LogOut,
   Sprout, HeartPulse, Baby, BookOpen, Home, MapPin, AlertTriangle, Building2, BarChart3,
-  Wallet, GraduationCap, Shield, ClipboardList, Camera, Eye,
+  Wallet, GraduationCap, Shield, ClipboardList, Camera, Eye, Menu
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 type NavItem = { label: string; icon: React.ComponentType<any>; path: string };
 
@@ -130,31 +131,70 @@ export default function AppLayout({ children }: AppLayoutProps) {
         </div>
       </aside>
 
+      {/* Mobile Top Header */}
+      <header className="md:hidden flex items-center justify-between p-4 bg-primary text-primary-foreground shadow-md sticky top-0 z-50">
+        <div className="flex items-center gap-2">
+          <Sprout className="h-5 w-5" />
+          <span className="font-bold text-sm">Poshan Guardian</span>
+        </div>
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground">
+              <Menu className="h-6 w-6" />
+              <span className="sr-only">Toggle Menu</span>
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="w-64 bg-sidebar text-sidebar-foreground p-0 border-r-0 flex flex-col">
+            <div className="p-4 bg-sidebar-accent flex items-center gap-3">
+              <div className="bg-sidebar-primary/20 p-2 rounded-full">
+                <Sprout className="h-6 w-6 text-sidebar-primary" />
+              </div>
+              <div>
+                <h2 className="font-bold">Poshan Guardian</h2>
+                <p className="text-xs text-sidebar-foreground/70 capitalize">{role} Portal</p>
+              </div>
+            </div>
+            <div className="flex-1 overflow-y-auto py-4">
+              <div className="flex flex-col gap-1 px-2">
+                {navItems.map(({ label, icon: Icon, path }) => {
+                  const fullPath = `${basePath}/${path}`;
+                  const active = location.pathname === fullPath;
+                  return (
+                    <Link
+                      key={path}
+                      to={fullPath}
+                      className={cn(
+                        "flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-colors",
+                        active
+                          ? "bg-sidebar-primary text-sidebar-primary-foreground"
+                          : "hover:bg-sidebar-accent"
+                      )}
+                    >
+                      <Icon className="h-5 w-5" />
+                      {label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="p-4 border-t border-sidebar-border mt-auto">
+              <Button
+                variant="ghost"
+                className="w-full justify-start gap-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                onClick={handleSignOut}
+              >
+                <LogOut className="h-5 w-5" />
+                Sign Out
+              </Button>
+            </div>
+          </SheetContent>
+        </Sheet>
+      </header>
+
       {/* Main Content */}
-      <main className="flex-1 pb-20 md:pb-0 overflow-auto">
+      <main className="flex-1 pb-4 overflow-auto">
         <div className="p-4 md:p-6 max-w-6xl mx-auto">{children}</div>
       </main>
-
-      {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 bg-card border-t flex justify-around items-center py-2 z-50 shadow-lg">
-        {navItems.slice(0, 5).map(({ label, icon: Icon, path }) => {
-          const fullPath = `${basePath}/${path}`;
-          const active = location.pathname === fullPath;
-          return (
-            <Link
-              key={path}
-              to={fullPath}
-              className={cn(
-                "flex flex-col items-center gap-0.5 text-[10px] font-medium py-1 px-2 rounded-lg transition-colors",
-                active ? "text-primary" : "text-muted-foreground"
-              )}
-            >
-              <Icon className={cn("h-5 w-5", active && "text-primary")} />
-              {label}
-            </Link>
-          );
-        })}
-      </nav>
       {(role === "cdpo" || role === "supervisor") && <PoshanAssistant />}
     </div>
   );

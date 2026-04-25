@@ -36,13 +36,13 @@ export default function SupervisorNutritionPage() {
           <div className="h-52">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={nutritionByCenter}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(120,15%,90%)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 20%, 85%)" />
                 <XAxis dataKey="centre" tick={{ fontSize: 10 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="normal" stackId="a" fill="hsl(122,39%,49%)" name="Normal" />
-                <Bar dataKey="underweight" stackId="a" fill="hsl(40,90%,55%)" name="Underweight" />
-                <Bar dataKey="severe" stackId="a" fill="hsl(14,80%,55%)" name="Severe" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="normal" stackId="a" fill="hsl(173, 100%, 24%)" name="Normal" />
+                <Bar dataKey="underweight" stackId="a" fill="hsl(43, 74%, 66%)" name="Underweight" />
+                <Bar dataKey="severe" stackId="a" fill="hsl(0, 84%, 60%)" name="Severe" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

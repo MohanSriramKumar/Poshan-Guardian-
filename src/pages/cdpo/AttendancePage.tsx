@@ -11,9 +11,9 @@ const blockAttendance = [
 ];
 
 function getColor(rate: number) {
-  if (rate >= 85) return "hsl(122,39%,49%)";
-  if (rate >= 75) return "hsl(40,90%,55%)";
-  return "hsl(14,80%,55%)";
+  if (rate >= 85) return "hsl(173, 100%, 24%)";
+  if (rate >= 75) return "hsl(43, 74%, 66%)";
+  return "hsl(0, 84%, 60%)";
 }
 
 const monthlyTrend = [
@@ -65,7 +65,7 @@ export default function CDPOAttendancePage() {
           <div className="h-52">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={blockAttendance}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(120,15%,90%)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 20%, 85%)" />
                 <XAxis dataKey="block" tick={{ fontSize: 10 }} />
                 <YAxis tick={{ fontSize: 11 }} domain={[0, 100]} />
                 <Tooltip />

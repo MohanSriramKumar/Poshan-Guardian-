@@ -38,9 +38,9 @@ const complaints = [
 ];
 
 function getBarColor(score: number) {
-  if (score >= 80) return "hsl(130, 45%, 40%)";
-  if (score >= 70) return "hsl(40, 90%, 50%)";
-  return "hsl(0, 72%, 51%)";
+  if (score >= 80) return "hsl(173, 100%, 24%)";
+  if (score >= 70) return "hsl(43, 74%, 66%)";
+  return "hsl(0, 84%, 60%)";
 }
 
 const TooltipStyle = { borderRadius: 12, border: "none", boxShadow: "0 4px 20px rgba(0,0,0,0.1)" };
@@ -74,7 +74,7 @@ export default function SupervisorDashboard() {
             <div className="h-[260px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={centrePerformance}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(45, 20%, 88%)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 20%, 85%)" />
                   <XAxis dataKey="name" fontSize={10} angle={-15} textAnchor="end" height={50} />
                   <YAxis fontSize={11} />
                   <Tooltip contentStyle={TooltipStyle} />
@@ -98,11 +98,11 @@ export default function SupervisorDashboard() {
             <div className="h-[260px]">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={malnutritionTrend}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(45, 20%, 88%)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 20%, 85%)" />
                   <XAxis dataKey="month" fontSize={11} />
                   <YAxis fontSize={11} />
                   <Tooltip contentStyle={TooltipStyle} />
-                  <Line type="monotone" dataKey="cases" stroke="hsl(0, 72%, 51%)" strokeWidth={2.5} dot={{ r: 5, fill: "hsl(0, 72%, 51%)" }} name="Cases" />
+                  <Line type="monotone" dataKey="cases" stroke="hsl(0, 84%, 60%)" strokeWidth={2.5} dot={{ r: 5, fill: "hsl(0, 84%, 60%)" }} name="Cases" />
                 </LineChart>
               </ResponsiveContainer>
             </div>

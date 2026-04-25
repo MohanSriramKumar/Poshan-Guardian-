@@ -68,8 +68,8 @@ export default function ParentDashboard() {
                 <XAxis dataKey="month" fontSize={11} />
                 <YAxis fontSize={11} />
                 <Tooltip />
-                <Line type="monotone" dataKey="weight" stroke="hsl(130, 45%, 40%)" strokeWidth={2} dot={{ r: 3 }} name="Weight (kg)" />
-                <Line type="monotone" dataKey="height" stroke="hsl(230, 60%, 50%)" strokeWidth={2} dot={{ r: 3 }} name="Height (cm)" />
+                <Line type="monotone" dataKey="weight" stroke="hsl(173, 100%, 24%)" strokeWidth={2} dot={{ r: 3 }} name="Weight (kg)" />
+                <Line type="monotone" dataKey="height" stroke="hsl(235, 66%, 30%)" strokeWidth={2} dot={{ r: 3 }} name="Height (cm)" />
               </LineChart>
             </ResponsiveContainer>
           </div>

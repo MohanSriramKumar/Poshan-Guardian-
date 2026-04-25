@@ -6,10 +6,10 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pi
 import { useNavigate } from "react-router-dom";
 
 const nutritionData = [
-  { name: "Normal", value: 62, fill: "hsl(130, 45%, 40%)" },
-  { name: "Moderate", value: 18, fill: "hsl(40, 90%, 50%)" },
-  { name: "Severe", value: 5, fill: "hsl(0, 72%, 51%)" },
-  { name: "Overweight", value: 3, fill: "hsl(230, 60%, 50%)" },
+  { name: "Normal", value: 62, fill: "hsl(173, 100%, 24%)" },
+  { name: "Moderate", value: 18, fill: "hsl(43, 74%, 66%)" },
+  { name: "Severe", value: 5, fill: "hsl(0, 84%, 60%)" },
+  { name: "Overweight", value: 3, fill: "hsl(235, 66%, 30%)" },
 ];
 
 const attendanceWeek = [
@@ -94,11 +94,11 @@ export default function AWWDashboard() {
             <div className="h-[240px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={attendanceWeek}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(45, 20%, 88%)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 20%, 85%)" />
                   <XAxis dataKey="day" fontSize={12} />
                   <YAxis fontSize={12} />
                   <Tooltip contentStyle={CustomTooltipStyle} />
-                  <Bar dataKey="present" fill="hsl(28, 100%, 45%)" radius={[8, 8, 0, 0]} name="Present" />
+                  <Bar dataKey="present" fill="hsl(21, 100%, 45%)" radius={[8, 8, 0, 0]} name="Present" />
                 </BarChart>
               </ResponsiveContainer>
             </div>

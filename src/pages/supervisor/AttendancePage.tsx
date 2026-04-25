@@ -60,11 +60,11 @@ export default function SupervisorAttendancePage() {
           <div className="h-48">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={centreAttendance}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(120,15%,90%)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 20%, 85%)" />
                 <XAxis dataKey="centre" tick={{ fontSize: 10 }} />
                 <YAxis tick={{ fontSize: 11 }} domain={[0, 100]} />
                 <Tooltip />
-                <Bar dataKey="rate" fill="hsl(204,70%,53%)" radius={[8, 8, 0, 0]} name="Attendance %" />
+                <Bar dataKey="rate" fill="hsl(235, 66%, 30%)" radius={[8, 8, 0, 0]} name="Attendance %" />
               </BarChart>
             </ResponsiveContainer>
           </div>

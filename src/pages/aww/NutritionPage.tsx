@@ -100,14 +100,14 @@ export default function AWWNutritionPage() {
           <div className="h-[240px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={growthTrend}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(45, 20%, 88%)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 20%, 85%)" />
                 <XAxis dataKey="month" fontSize={12} />
                 <YAxis fontSize={12} />
                 <Tooltip contentStyle={{ borderRadius: 12, border: "none", boxShadow: "0 4px 20px rgba(0,0,0,0.1)" }} />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="normal" stackId="a" fill="hsl(130, 45%, 40%)" name="Normal" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="moderate" stackId="a" fill="hsl(40, 90%, 50%)" name="Moderate" />
-                <Bar dataKey="severe" stackId="a" fill="hsl(0, 72%, 51%)" name="Severe" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="normal" stackId="a" fill="hsl(173, 100%, 24%)" name="Normal" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="moderate" stackId="a" fill="hsl(43, 74%, 66%)" name="Moderate" />
+                <Bar dataKey="severe" stackId="a" fill="hsl(0, 84%, 60%)" name="Severe" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

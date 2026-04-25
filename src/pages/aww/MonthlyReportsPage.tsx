@@ -12,7 +12,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Camera, Upload, CheckCircle2, Clock, XCircle,
   Baby, Apple, Syringe, HeartPulse, Megaphone,
-  Home, PartyPopper, Sparkles, BookOpen, Plus, Image
+  Home, PartyPopper, Sparkles, BookOpen, Plus, Image, Truck
 } from "lucide-react";
 
 const TASK_CATEGORIES = [
@@ -25,6 +25,7 @@ const TASK_CATEGORIES = [
   { key: "special_events", label: "Special Events / Campaigns", desc: "Poshan Maah, VHSND, Annaprashan Diwas", icon: PartyPopper, color: "bg-orange-500" },
   { key: "cleanliness", label: "Cleanliness & Infrastructure", desc: "Centre cleaning & sanitation drives", icon: Sparkles, color: "bg-teal-500" },
   { key: "preschool_activities", label: "Pre-School Activities", desc: "Classroom teaching, drawing, games", icon: BookOpen, color: "bg-indigo-500" },
+  { key: "stock_delivery", label: "Stock Delivery Report", desc: "Monthly stock delivered details & proof", icon: Truck, color: "bg-slate-500" },
 ];
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

@@ -4,9 +4,9 @@ import { Users, Building2, TrendingDown } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 
 const districtData = [
-  { name: "Normal", value: 3800, color: "hsl(122,39%,49%)" },
-  { name: "Underweight", value: 1200, color: "hsl(40,90%,55%)" },
-  { name: "Severe", value: 520, color: "hsl(14,80%,55%)" },
+  { name: "Normal", value: 3800, color: "hsl(173, 100%, 24%)" },
+  { name: "Underweight", value: 1200, color: "hsl(43, 74%, 66%)" },
+  { name: "Severe", value: 520, color: "hsl(0, 84%, 60%)" },
 ];
 
 const blockwise = [

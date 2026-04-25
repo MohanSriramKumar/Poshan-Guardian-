@@ -44,9 +44,9 @@ export default function PerformancePage() {
                 <PolarGrid />
                 <PolarAngleAxis dataKey="metric" fontSize={11} />
                 <PolarRadiusAxis angle={30} domain={[0, 100]} fontSize={10} />
-                <Radar name="Best" dataKey="best" stroke="hsl(130, 45%, 40%)" fill="hsl(130, 45%, 40%)" fillOpacity={0.2} />
-                <Radar name="Average" dataKey="avg" stroke="hsl(28, 100%, 45%)" fill="hsl(28, 100%, 45%)" fillOpacity={0.3} />
-                <Radar name="Worst" dataKey="worst" stroke="hsl(0, 72%, 51%)" fill="hsl(0, 72%, 51%)" fillOpacity={0.1} />
+                <Radar name="Best" dataKey="best" stroke="hsl(173, 100%, 24%)" fill="hsl(173, 100%, 24%)" fillOpacity={0.2} />
+                <Radar name="Average" dataKey="avg" stroke="hsl(21, 100%, 45%)" fill="hsl(21, 100%, 45%)" fillOpacity={0.3} />
+                <Radar name="Worst" dataKey="worst" stroke="hsl(0, 84%, 60%)" fill="hsl(0, 84%, 60%)" fillOpacity={0.1} />
                 <Tooltip />
               </RadarChart>
             </ResponsiveContainer>

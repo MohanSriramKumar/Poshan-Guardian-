@@ -54,9 +54,9 @@ const supervisorScores = [
 ];
 
 function getBarColor(score: number) {
-  if (score >= 80) return "hsl(130, 45%, 40%)";
-  if (score >= 70) return "hsl(40, 90%, 50%)";
-  return "hsl(0, 72%, 51%)";
+  if (score >= 80) return "hsl(173, 100%, 24%)";
+  if (score >= 70) return "hsl(43, 74%, 66%)";
+  return "hsl(0, 84%, 60%)";
 }
 
 const TooltipStyle = { borderRadius: 12, border: "none", boxShadow: "0 4px 20px rgba(0,0,0,0.1)" };
@@ -92,7 +92,7 @@ export default function CDPODashboard() {
             <div className="h-[280px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={districtData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(45, 20%, 88%)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 20%, 85%)" />
                   <XAxis dataKey="block" fontSize={9} angle={-35} textAnchor="end" height={60} />
                   <YAxis fontSize={11} />
                   <Tooltip contentStyle={TooltipStyle} />
@@ -118,13 +118,13 @@ export default function CDPODashboard() {
             <div className="h-[280px]">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={fundTrend}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(45, 20%, 88%)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 20%, 85%)" />
                   <XAxis dataKey="month" fontSize={11} />
                   <YAxis fontSize={11} />
                   <Tooltip contentStyle={TooltipStyle} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Line type="monotone" dataKey="allocated" stroke="hsl(230, 60%, 50%)" strokeWidth={2} strokeDasharray="5 5" name="Allocated" />
-                  <Line type="monotone" dataKey="used" stroke="hsl(28, 100%, 45%)" strokeWidth={2.5} dot={{ r: 5, fill: "hsl(28, 100%, 45%)" }} name="Used" />
+                  <Line type="monotone" dataKey="allocated" stroke="hsl(235, 66%, 30%)" strokeWidth={2} strokeDasharray="5 5" name="Allocated" />
+                  <Line type="monotone" dataKey="used" stroke="hsl(21, 100%, 45%)" strokeWidth={2.5} dot={{ r: 5, fill: "hsl(21, 100%, 45%)" }} name="Used" />
                 </LineChart>
               </ResponsiveContainer>
             </div>

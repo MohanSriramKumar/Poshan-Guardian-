@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useAuth } from "@/contexts/AuthContext";
 import { Settings, User, Bell, Shield, LogOut, KeyRound } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -40,17 +41,47 @@ export default function SettingsPage() {
         <p className="text-sm text-muted-foreground">Manage your account</p>
       </div>
 
-      <Card className="border-none shadow-sm">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base flex items-center gap-2"><User className="h-4 w-4 text-primary" /> Profile</CardTitle>
+      <Card className="border-none shadow-sm overflow-hidden">
+        <div className="bg-primary/10 h-24 w-full"></div>
+        <CardHeader className="pb-2 pt-0 relative">
+          <div className="absolute -top-12 left-6">
+            <Avatar className="h-24 w-24 border-4 border-background shadow-md">
+              <AvatarImage src="" />
+              <AvatarFallback className="text-3xl bg-primary text-primary-foreground">
+                {user?.user_metadata?.full_name?.charAt(0) || "U"}
+              </AvatarFallback>
+            </Avatar>
+          </div>
+          <div className="mt-14">
+            <CardTitle className="text-xl font-bold">
+              {user?.user_metadata?.full_name || "Demo User"}
+            </CardTitle>
+            <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
+              <Shield className="h-3 w-3" /> {role?.toUpperCase() || "N/A"}
+            </p>
+          </div>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSaveProfile} className="space-y-3">
-            <div className="space-y-1.5"><Label>Full Name</Label><Input defaultValue={user?.user_metadata?.full_name || "Demo User"} /></div>
-            <div className="space-y-1.5"><Label>Email</Label><Input defaultValue={user?.email || "demo@example.com"} disabled /></div>
-            <div className="space-y-1.5"><Label>Phone</Label><Input placeholder="+91 XXXXX XXXXX" /></div>
-            <div className="space-y-1.5"><Label>Role</Label><Input value={role?.toUpperCase() || "N/A"} disabled className="bg-muted" /></div>
-            <Button type="submit" className="w-full rounded-xl">Save Changes</Button>
+        <CardContent className="mt-4">
+          <form onSubmit={handleSaveProfile} className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5 sm:col-span-2 md:col-span-1">
+              <Label>Full Name</Label>
+              <Input defaultValue={user?.user_metadata?.full_name || "Demo User"} className="bg-background" />
+            </div>
+            <div className="space-y-1.5 sm:col-span-2 md:col-span-1">
+              <Label>Role</Label>
+              <Input value={role?.toUpperCase() || "N/A"} disabled className="bg-muted text-muted-foreground" />
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label>Email Address</Label>
+              <Input defaultValue={user?.email || "demo@example.com"} disabled className="bg-muted text-muted-foreground" />
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label>Phone Number</Label>
+              <Input placeholder="+91 XXXXX XXXXX" className="bg-background" />
+            </div>
+            <div className="sm:col-span-2 mt-2">
+              <Button type="submit" className="w-full sm:w-auto px-8 rounded-xl shadow-sm hover:shadow-md transition-all">Save Changes</Button>
+            </div>
           </form>
         </CardContent>
       </Card>

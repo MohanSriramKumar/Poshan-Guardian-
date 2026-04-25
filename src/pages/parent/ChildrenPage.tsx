@@ -98,12 +98,12 @@ export default function ParentChildrenPage() {
           <div className="h-48">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={growthHistory}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(120,15%,90%)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 20%, 85%)" />
                 <XAxis dataKey="date" tick={{ fontSize: 10 }} />
                 <YAxis tick={{ fontSize: 10 }} />
                 <Tooltip />
-                <Line type="monotone" dataKey="weight" stroke="hsl(122,39%,49%)" strokeWidth={2} dot={{ r: 3 }} name="Weight (kg)" />
-                <Line type="monotone" dataKey="height" stroke="hsl(204,70%,53%)" strokeWidth={2} dot={{ r: 3 }} name="Height (cm)" />
+                <Line type="monotone" dataKey="weight" stroke="hsl(173, 100%, 24%)" strokeWidth={2} dot={{ r: 3 }} name="Weight (kg)" />
+                <Line type="monotone" dataKey="height" stroke="hsl(235, 66%, 30%)" strokeWidth={2} dot={{ r: 3 }} name="Height (cm)" />
               </LineChart>
             </ResponsiveContainer>
           </div>
