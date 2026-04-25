@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Poshan Guardian</string>
+    <string name="title_activity_main">Poshan Guardian</string>
+    <string name="package_name">com.poshan.guardian</string>
+    <string name="custom_url_scheme">com.poshan.guardian</string>
+</resources>
