@@ -3,17 +3,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Search, Users, Building2 } from "lucide-react";
-
-const centreChildren = [
-  { centre: "Centre #1 — Tambaram", total: 58, normal: 42, underweight: 12, severe: 4 },
-  { centre: "Centre #2 — Chromepet", total: 45, normal: 35, underweight: 8, severe: 2 },
-  { centre: "Centre #3 — Pallavaram", total: 62, normal: 44, underweight: 14, severe: 4 },
-  { centre: "Centre #4 — Guindy", total: 38, normal: 30, underweight: 6, severe: 2 },
-  { centre: "Centre #5 — Velachery", total: 51, normal: 38, underweight: 10, severe: 3 },
-];
+import { useQuery } from "@tanstack/react-query";
+import { listAllChildren } from "@/integrations/firebase/children";
 
 export default function SupervisorChildrenPage() {
   const [search, setSearch] = useState("");
+  const { data: allChildren = [] } = useQuery({
+    queryKey: ["all-children"],
+    queryFn: listAllChildren,
+  });
+  const centreChildren = aggregateByCentre(allChildren);
   const filtered = centreChildren.filter((c) => c.centre.toLowerCase().includes(search.toLowerCase()));
   const totalChildren = centreChildren.reduce((s, c) => s + c.total, 0);
   const totalSevere = centreChildren.reduce((s, c) => s + c.severe, 0);
@@ -81,4 +80,23 @@ export default function SupervisorChildrenPage() {
       </div>
     </div>
   );
+}
+
+function aggregateByCentre(children: Array<{ awwUserId: string; status: string }>) {
+  const grouped = new Map<string, { centre: string; total: number; normal: number; underweight: number; severe: number }>();
+
+  for (const child of children) {
+    const centre = `AWW Centre ${child.awwUserId.slice(0, 6).toUpperCase()}`;
+    if (!grouped.has(centre)) {
+      grouped.set(centre, { centre, total: 0, normal: 0, underweight: 0, severe: 0 });
+    }
+
+    const item = grouped.get(centre)!;
+    item.total += 1;
+    if (child.status === "Severe") item.severe += 1;
+    else if (child.status === "Moderate") item.underweight += 1;
+    else item.normal += 1;
+  }
+
+  return [...grouped.values()];
 }

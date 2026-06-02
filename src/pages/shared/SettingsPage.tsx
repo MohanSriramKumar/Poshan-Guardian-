@@ -4,10 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useAuth } from "@/contexts/AuthContext";
-import { Settings, User, Bell, Shield, LogOut, KeyRound } from "lucide-react";
+import { Bell, Shield, LogOut, Smartphone } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -16,7 +15,6 @@ export default function SettingsPage() {
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
-  const [passwordOpen, setPasswordOpen] = useState(false);
 
   async function handleSignOut() {
     await signOut();
@@ -26,12 +24,6 @@ export default function SettingsPage() {
   function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();
     toast.success("Profile updated successfully!");
-  }
-
-  function handleChangePassword(e: React.FormEvent) {
-    e.preventDefault();
-    setPasswordOpen(false);
-    toast.success("Password changed successfully!");
   }
 
   return (
@@ -72,12 +64,12 @@ export default function SettingsPage() {
               <Input value={role?.toUpperCase() || "N/A"} disabled className="bg-muted text-muted-foreground" />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <Label>Email Address</Label>
-              <Input defaultValue={user?.email || "demo@example.com"} disabled className="bg-muted text-muted-foreground" />
+              <Label>Mobile Number</Label>
+              <Input defaultValue={user?.phoneNumber || user?.user_metadata?.phone_number || "+91"} disabled className="bg-muted text-muted-foreground" />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <Label>Phone Number</Label>
-              <Input placeholder="+91 XXXXX XXXXX" className="bg-background" />
+              <Label>Backup Email</Label>
+              <Input defaultValue={user?.email || ""} placeholder="Optional email" className="bg-background" />
             </div>
             <div className="sm:col-span-2 mt-2">
               <Button type="submit" className="w-full sm:w-auto px-8 rounded-xl shadow-sm hover:shadow-md transition-all">Save Changes</Button>
@@ -107,22 +99,15 @@ export default function SettingsPage() {
           <CardTitle className="text-base flex items-center gap-2"><Shield className="h-4 w-4 text-primary" /> Security</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <Dialog open={passwordOpen} onOpenChange={setPasswordOpen}>
-            <DialogTrigger asChild>
-              <Button variant="outline" className="w-full rounded-xl justify-start gap-2">
-                <KeyRound className="h-4 w-4" /> Change Password
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-sm">
-              <DialogHeader><DialogTitle>Change Password</DialogTitle></DialogHeader>
-              <form onSubmit={handleChangePassword} className="space-y-3">
-                <div className="space-y-1.5"><Label>Current Password</Label><Input type="password" placeholder="••••••••" required /></div>
-                <div className="space-y-1.5"><Label>New Password</Label><Input type="password" placeholder="••••••••" required /></div>
-                <div className="space-y-1.5"><Label>Confirm New Password</Label><Input type="password" placeholder="••••••••" required /></div>
-                <Button type="submit" className="w-full rounded-xl">Update Password</Button>
-              </form>
-            </DialogContent>
-          </Dialog>
+          <div className="rounded-xl border bg-muted/40 p-3 text-sm">
+            <div className="flex items-center gap-2 font-medium">
+              <Smartphone className="h-4 w-4 text-primary" />
+              OTP-based mobile login is enabled
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              This app now signs in with Firebase phone verification instead of email and password.
+            </p>
+          </div>
           <Button variant="destructive" className="w-full rounded-xl gap-2" onClick={handleSignOut}>
             <LogOut className="h-4 w-4" /> Sign Out
           </Button>

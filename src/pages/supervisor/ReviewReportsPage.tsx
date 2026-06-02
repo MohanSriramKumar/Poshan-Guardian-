@@ -6,16 +6,18 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { listMonthlyReports, reviewMonthlyReport, type MonthlyReport } from "@/integrations/firebase/monthlyReports";
 import {
   CheckCircle2, XCircle, Clock, Eye, Image,
   Baby, Apple, Syringe, HeartPulse, Megaphone,
   Home, PartyPopper, Sparkles, BookOpen, Star
 } from "lucide-react";
 
-const CATEGORY_META: Record<string, { label: string; icon: any; color: string }> = {
+type CategoryMeta = { label: string; icon: typeof Image; color: string };
+
+const CATEGORY_META: Record<string, CategoryMeta> = {
   growth_monitoring: { label: "Growth Monitoring", icon: Baby, color: "bg-blue-500" },
   nutrition_distribution: { label: "Supplementary Nutrition", icon: Apple, color: "bg-green-500" },
   immunization_health: { label: "Immunization / Health", icon: Syringe, color: "bg-red-500" },
@@ -35,37 +37,29 @@ export default function ReviewReportsPage() {
   const [viewMonth, setViewMonth] = useState(new Date().getMonth() + 1);
   const [viewYear] = useState(new Date().getFullYear());
   const [statusFilter, setStatusFilter] = useState("pending");
-  const [selectedReport, setSelectedReport] = useState<any>(null);
+  const [selectedReport, setSelectedReport] = useState<MonthlyReport | null>(null);
   const [reviewNotes, setReviewNotes] = useState("");
   const [score, setScore] = useState("10");
 
   const { data: reports = [], isLoading } = useQuery({
     queryKey: ["all-monthly-reports", viewMonth, viewYear, statusFilter],
     queryFn: async () => {
-      let query = supabase
-        .from("monthly_reports")
-        .select("*")
-        .eq("report_month", viewMonth)
-        .eq("report_year", viewYear);
-      if (statusFilter !== "all") query = query.eq("status", statusFilter);
-      const { data, error } = await query.order("created_at", { ascending: false });
-      if (error) throw error;
-      return data || [];
+      const data = await listMonthlyReports(viewMonth, viewYear);
+      return statusFilter === "all" ? data : data.filter((report) => report.status === statusFilter);
     },
   });
 
   const reviewMutation = useMutation({
     mutationFn: async ({ id, status, notes, scoreVal }: { id: string; status: string; notes: string; scoreVal: number }) => {
-      const { error } = await supabase
-        .from("monthly_reports")
-        .update({
-          status,
-          reviewer_id: user?.id,
-          reviewer_notes: notes,
-          score: status === "accepted" ? scoreVal : 0,
-        })
-        .eq("id", id);
-      if (error) throw error;
+      if (!user) throw new Error("Please sign in again.");
+      await reviewMonthlyReport({
+        id,
+        reviewerId: user.id,
+        reviewerName: user.user_metadata.full_name || "Supervisor",
+        reviewerNotes: notes,
+        score: scoreVal,
+        status: status as "accepted" | "rejected",
+      });
     },
     onSuccess: () => {
       toast.success("Report reviewed successfully!");
@@ -77,16 +71,9 @@ export default function ReviewReportsPage() {
     onError: (err: Error) => toast.error(err.message),
   });
 
-  const pendingCount = reports.filter((r: any) => r.status === "pending").length;
-  const acceptedCount = reports.filter((r: any) => r.status === "accepted").length;
-  const rejectedCount = reports.filter((r: any) => r.status === "rejected").length;
-
-  // Group reports by aww_user_id to show AWW-wise
-  const grouped = reports.reduce((acc: Record<string, any[]>, r: any) => {
-    acc[r.aww_user_id] = acc[r.aww_user_id] || [];
-    acc[r.aww_user_id].push(r);
-    return acc;
-  }, {});
+  const pendingCount = reports.filter((r: MonthlyReport) => r.status === "pending").length;
+  const acceptedCount = reports.filter((r: MonthlyReport) => r.status === "accepted").length;
+  const rejectedCount = reports.filter((r: MonthlyReport) => r.status === "rejected").length;
 
   return (
     <div className="space-y-4 animate-fade-in">
@@ -140,12 +127,12 @@ export default function ReviewReportsPage() {
         </CardContent></Card>
       ) : (
         <div className="space-y-2">
-          {reports.map((report: any) => {
+          {reports.map((report: MonthlyReport) => {
             const meta = CATEGORY_META[report.category] || { label: report.category, icon: Image, color: "bg-gray-500" };
             const Icon = meta.icon;
             return (
               <Card key={report.id} className="border-none shadow-sm cursor-pointer hover:shadow-md transition-shadow"
-                onClick={() => { setSelectedReport(report); setReviewNotes(report.reviewer_notes || ""); }}>
+                onClick={() => { setSelectedReport(report); setReviewNotes(report.reviewerNotes || ""); }}>
                 <CardContent className="p-3">
                   <div className="flex items-center gap-3">
                     <div className={`h-10 w-10 rounded-xl ${meta.color} flex items-center justify-center shrink-0`}>
@@ -153,7 +140,7 @@ export default function ReviewReportsPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold">{meta.label}</p>
-                      <p className="text-[10px] text-muted-foreground truncate">AWW: {report.aww_user_id.slice(0, 8)}…</p>
+                      <p className="text-[10px] text-muted-foreground truncate">{report.awwName || `AWW: ${report.awwUserId.slice(0, 8)}...`}</p>
                     </div>
                     <div className="flex items-center gap-1.5">
                       {report.status === "accepted" && <Star className="h-3.5 w-3.5 text-amber-400 fill-amber-400" />}
@@ -166,16 +153,16 @@ export default function ReviewReportsPage() {
                       </Badge>
                     </div>
                   </div>
-                  {report.photo_urls?.length > 0 && (
+                  {report.photoUrls?.length > 0 && (
                     <div className="flex gap-1.5 mt-2 flex-wrap">
-                      {report.photo_urls.slice(0, 4).map((url: string, i: number) => (
+                      {report.photoUrls.slice(0, 4).map((url: string, i: number) => (
                         <div key={i} className="h-12 w-12 rounded-lg overflow-hidden bg-muted border">
                           <img src={url} alt="" className="h-full w-full object-cover" />
                         </div>
                       ))}
-                      {report.photo_urls.length > 4 && (
+                      {report.photoUrls.length > 4 && (
                         <div className="h-12 w-12 rounded-lg bg-muted border flex items-center justify-center text-xs text-muted-foreground">
-                          +{report.photo_urls.length - 4}
+                          +{report.photoUrls.length - 4}
                         </div>
                       )}
                     </div>
@@ -203,7 +190,7 @@ export default function ReviewReportsPage() {
                 <div className="space-y-3">
                   <div>
                     <p className="text-xs font-medium text-muted-foreground">AWW ID</p>
-                    <p className="text-sm">{selectedReport.aww_user_id.slice(0, 12)}…</p>
+                    <p className="text-sm">{selectedReport.awwName || `${selectedReport.awwUserId.slice(0, 12)}...`}</p>
                   </div>
                   {selectedReport.description && (
                     <div>
@@ -211,11 +198,11 @@ export default function ReviewReportsPage() {
                       <p className="text-sm">{selectedReport.description}</p>
                     </div>
                   )}
-                  {selectedReport.photo_urls?.length > 0 && (
+                  {selectedReport.photoUrls?.length > 0 && (
                     <div>
                       <p className="text-xs font-medium text-muted-foreground mb-1">Photo Proof</p>
                       <div className="grid grid-cols-2 gap-2">
-                        {selectedReport.photo_urls.map((url: string, i: number) => (
+                        {selectedReport.photoUrls.map((url: string, i: number) => (
                           <a key={i} href={url} target="_blank" rel="noopener noreferrer" className="rounded-xl overflow-hidden border">
                             <img src={url} alt="" className="w-full aspect-square object-cover" />
                           </a>
@@ -279,7 +266,7 @@ export default function ReviewReportsPage() {
                         </Badge>
                       </div>
                       {selectedReport.score > 0 && <p className="text-sm">Score: <strong>{selectedReport.score}/10</strong></p>}
-                      {selectedReport.reviewer_notes && <p className="text-sm italic text-muted-foreground">"{selectedReport.reviewer_notes}"</p>}
+                      {selectedReport.reviewerNotes && <p className="text-sm italic text-muted-foreground">"{selectedReport.reviewerNotes}"</p>}
                     </div>
                   )}
                 </div>

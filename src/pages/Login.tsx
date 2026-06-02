@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth, type UserRole } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Sprout, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { firebaseAuth } from "@/integrations/firebase/client";
+import { RecaptchaVerifier } from "firebase/auth";
 
 const roleLabels: Record<UserRole, string> = {
   parent: "Parent",
@@ -15,31 +17,63 @@ const roleLabels: Record<UserRole, string> = {
   cdpo: "CDPO / DPO",
 };
 
+function getErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : "Something went wrong.";
+}
+
 export default function Login() {
   const [searchParams] = useSearchParams();
   const role = (searchParams.get("role") as UserRole) || "parent";
   const navigate = useNavigate();
-  const { signIn, signUp, setDemoRole } = useAuth();
+  const { sendOtp, verifyOtp, setDemoRole } = useAuth();
   const { toast } = useToast();
-  const [isSignUp, setIsSignUp] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [fullName, setFullName] = useState("");
+  const [otp, setOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const recaptchaRef = useRef<RecaptchaVerifier | null>(null);
 
-  async function handleSubmit(e: React.FormEvent) {
+  useEffect(() => {
+    if (!recaptchaRef.current) {
+      recaptchaRef.current = new RecaptchaVerifier(firebaseAuth, "recaptcha-container", {
+        size: "normal",
+      });
+      void recaptchaRef.current.render();
+    }
+
+    return () => {
+      recaptchaRef.current?.clear();
+      recaptchaRef.current = null;
+    };
+  }, []);
+
+  async function handleSendOtp(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
     try {
-      if (isSignUp) {
-        await signUp(email, password, role, fullName);
-        toast({ title: "Account created! Check your email to confirm." });
-      } else {
-        await signIn(email, password);
+      if (!recaptchaRef.current) {
+        throw new Error("reCAPTCHA is still loading. Please try again.");
       }
-      navigate(`/${role}/dashboard`);
-    } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+
+      await sendOtp(phoneNumber, recaptchaRef.current);
+      setOtpSent(true);
+      toast({ title: "OTP sent", description: "Enter the code sent to your mobile number." });
+    } catch (err: unknown) {
+      toast({ title: "Error", description: getErrorMessage(err), variant: "destructive" });
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleVerifyOtp() {
+    setSubmitting(true);
+    try {
+      const resolvedRole = await verifyOtp(otp, role, fullName);
+      toast({ title: "Login successful" });
+      navigate(`/${resolvedRole}/dashboard`);
+    } catch (err: unknown) {
+      toast({ title: "Verification failed", description: getErrorMessage(err), variant: "destructive" });
     } finally {
       setSubmitting(false);
     }
@@ -60,33 +94,51 @@ export default function Login() {
           <div className="flex justify-center mb-2">
             <Sprout className="h-8 w-8 text-primary" />
           </div>
-          <CardTitle className="text-lg">{roleLabels[role]} Login</CardTitle>
+          <CardTitle className="text-lg">{roleLabels[role]} Mobile Login</CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {isSignUp && (
-              <div className="space-y-1.5">
-                <Label htmlFor="name">Full Name</Label>
-                <Input id="name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Enter your name" required />
-              </div>
-            )}
+          <form onSubmit={handleSendOtp} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required />
+              <Label htmlFor="name">Full Name</Label>
+              <Input id="name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Enter your name" />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required />
+              <Label htmlFor="phone">Mobile Number</Label>
+              <Input
+                id="phone"
+                type="tel"
+                value={phoneNumber}
+                onChange={(e) => setPhoneNumber(e.target.value)}
+                placeholder="9876543210"
+                required
+              />
             </div>
             <Button type="submit" className="w-full rounded-xl" disabled={submitting}>
-              {submitting ? "Please wait..." : isSignUp ? "Create Account" : "Sign In"}
+              {submitting ? "Please wait..." : otpSent ? "Resend OTP" : "Send OTP"}
             </Button>
           </form>
-          <div className="mt-3 text-center">
-            <button onClick={() => setIsSignUp(!isSignUp)} className="text-xs text-muted-foreground hover:text-foreground">
-              {isSignUp ? "Already have an account? Sign in" : "Don't have an account? Sign up"}
-            </button>
-          </div>
+          <div id="recaptcha-container" className="mt-4 flex justify-center" />
+          {otpSent && (
+            <div className="mt-4 space-y-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="otp">OTP</Label>
+                <Input
+                  id="otp"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  placeholder="Enter 6-digit OTP"
+                />
+              </div>
+              <Button className="w-full rounded-xl" disabled={submitting || otp.length < 6} onClick={handleVerifyOtp}>
+                {submitting ? "Verifying..." : "Verify OTP"}
+              </Button>
+            </div>
+          )}
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            Use your India mobile number. If this is your first login, your selected role will be saved after OTP verification.
+          </p>
           <div className="mt-4 relative">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t" />

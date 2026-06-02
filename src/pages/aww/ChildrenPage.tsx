@@ -10,9 +10,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Baby, Search, Plus, TrendingUp, TrendingDown, Phone, MapPin, User, Mic } from "lucide-react";
 import { toast } from "sonner";
 import { AiVoiceDictation } from "@/components/dashboard/AiVoiceDictation";
+import { useAuth } from "@/contexts/AuthContext";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createChild, listChildrenByAww, type ChildRecord } from "@/integrations/firebase/children";
 
 interface Child {
-  id: number;
+  id: string;
   name: string;
   age: string;
   gender: string;
@@ -25,93 +28,37 @@ interface Child {
   statusColor: string;
 }
 
-const generateChildren = (): Child[] => {
-  const boyNames = [
-    "Aarav Kumar", "Rahul Singh", "Arjun Patel", "Vikram Reddy", "Karthik Nair",
-    "Siddharth Joshi", "Rohan Mehta", "Aditya Sharma", "Varun Gupta", "Nikhil Verma",
-    "Pranav Iyer", "Ankit Das", "Sahil Mishra", "Ishaan Chopra", "Yash Pandey",
-    "Dhruv Saxena", "Kabir Khan", "Om Prakash", "Manish Tiwari", "Suraj Yadav",
-    "Vivek Dubey", "Harish Bhat", "Amit Kulkarni", "Gaurav Soni", "Ravi Chauhan",
-    "Deepak Pillai", "Raj Malhotra", "Naveen Hegde", "Ajay Thakur", "Manoj Rathore",
-    "Kunal Desai", "Tarun Sethi", "Akhil Menon", "Vishal Rawat", "Pankaj Agrawal",
-    "Sameer Baig", "Tushar Deshpande", "Rakesh Naik", "Sumit Bhatt", "Jatin Kapoor",
-    "Sanjay More", "Ganesh Pawar", "Ashwin Rao", "Nitin Sinha",
-  ];
-  const girlNames = [
-    "Priya Mehta", "Sneha Devi", "Meera Reddy", "Ananya Sharma", "Kavya Nair",
-    "Divya Iyer", "Pooja Gupta", "Riya Patel", "Neha Singh", "Tanvi Joshi",
-    "Shruti Das", "Aisha Khan", "Sakshi Verma", "Nisha Mishra", "Swati Pandey",
-    "Pallavi Chopra", "Isha Saxena", "Diya Tiwari", "Anjali Yadav", "Simran Kaur",
-    "Trisha Bhat", "Rekha Pillai", "Lakshmi Hegde", "Vidya Kulkarni", "Sunita Chauhan",
-    "Bhavna Soni", "Radha Malhotra", "Suman Thakur", "Geeta Rathore", "Kiran Desai",
-    "Fatima Baig", "Nandini Menon", "Sarita Rawat", "Usha Agrawal", "Preeti Sethi",
-    "Jyoti Deshpande", "Archana Naik", "Seema Bhatt", "Rashmi Kapoor", "Vandana More",
-    "Amrita Pawar", "Gayatri Rao", "Shivani Sinha", "Deepa Dubey",
-  ];
-
-  const guardians = [
-    "Rajesh Kumar", "Sunil Singh", "Mahesh Patel", "Venkat Reddy", "Suresh Nair",
-    "Prakash Joshi", "Dinesh Mehta", "Ramesh Sharma", "Vijay Gupta", "Anil Verma",
-    "Mohan Iyer", "Ashok Das", "Sanjay Mishra", "Rajan Chopra", "Gopal Pandey",
-    "Manoj Saxena", "Irfan Khan", "Brij Prakash", "Santosh Tiwari", "Yogesh Yadav",
-    "Shyam Dubey", "Hari Bhat", "Vinod Kulkarni", "Rajendra Soni", "Bharat Chauhan",
-    "Krishna Pillai", "Arvind Malhotra", "Naresh Hegde", "Dilip Thakur", "Devendra Rathore",
-    "Sudhir Desai", "Lalit Sethi", "Girish Menon", "Prem Rawat", "Mukesh Agrawal",
-    "Salim Baig", "Umesh Deshpande", "Satish Naik", "Kailash Bhatt", "Pawan Kapoor",
-    "Niraj More", "Balaji Pawar", "Shekhar Rao", "Ramakant Sinha",
-  ];
-
-  const addresses = [
-    "12, Lotus Nagar, Ward 3", "45, Gandhi Colony, Ward 1", "78, Nehru Street, Ward 5",
-    "23, Ambedkar Road, Ward 2", "56, Shanti Vihar, Ward 4", "89, Patel Colony, Ward 6",
-    "34, Rajiv Nagar, Ward 7", "67, Subhash Lane, Ward 8", "11, Tagore Street, Ward 3",
-    "44, Vivekananda Rd, Ward 1", "77, Bose Nagar, Ward 5", "22, Tilak Road, Ward 2",
-    "55, Sarojini Devi St, Ward 4", "88, Bhagat Singh Rd, Ward 6", "33, Azad Nagar, Ward 7",
-  ];
-
-  const statuses: Array<{ status: string; statusColor: string }> = [
-    { status: "Normal", statusColor: "bg-success/10 text-success" },
-    { status: "Moderate", statusColor: "bg-warning/10 text-warning" },
-    { status: "Severe", statusColor: "bg-destructive/10 text-destructive" },
-  ];
-
-  const children: Child[] = [];
-  const allNames = [...boyNames, ...girlNames];
-
-  for (let i = 0; i < 88; i++) {
-    const name = allNames[i % allNames.length];
-    const isBoy = i < boyNames.length;
-    const ageYears = Math.floor(Math.random() * 5) + 1;
-    const ageMonths = Math.floor(Math.random() * 12);
-    const weight = (8 + Math.random() * 8).toFixed(1);
-    const height = (65 + Math.random() * 40).toFixed(0);
-    const guardianIdx = i % guardians.length;
-    const statusIdx = Math.random() < 0.65 ? 0 : Math.random() < 0.7 ? 1 : 2;
-
-    children.push({
-      id: i + 1,
-      name,
-      age: `${ageYears}y ${ageMonths}m`,
-      gender: isBoy ? "M" : "F",
-      weight: `${weight} kg`,
-      height: `${height} cm`,
-      guardianName: guardians[guardianIdx],
-      mobileNo: `9${Math.floor(100000000 + Math.random() * 900000000)}`,
-      address: addresses[i % addresses.length],
-      ...statuses[statusIdx],
-    });
-  }
-  return children;
-};
-
-const initialChildren = generateChildren();
-
 export default function AWWChildrenPage() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
-  const [children, setChildren] = useState(initialChildren);
   const [open, setOpen] = useState(false);
   const [selectedChild, setSelectedChild] = useState<Child | null>(null);
   const [gender, setGender] = useState("");
+  const { data: children = [] } = useQuery({
+    queryKey: ["children", user?.id],
+    queryFn: async () => {
+      if (!user) return [];
+      const result = await listChildrenByAww(user.id);
+      return result.map((item) => mapRecordToChild(item));
+    },
+    enabled: !!user,
+  });
+
+  const createChildMutation = useMutation({
+    mutationFn: async (payload: Omit<ChildRecord, "id" | "createdAt" | "status">) => {
+      await createChild(payload);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["children", user?.id] });
+      setOpen(false);
+      setGender("");
+      toast.success("Child registered successfully!");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
+  });
   const filtered = children.filter(
     (c) =>
       c.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -121,27 +68,22 @@ export default function AWWChildrenPage() {
 
   function handleAddChild(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!user) return;
     const fd = new FormData(e.currentTarget);
-    const newChild: Child = {
-      id: Date.now(),
-      name: fd.get("name") as string,
-      age: fd.get("age") as string,
-      gender: gender,
+    createChildMutation.mutate({
+      name: String(fd.get("name") || "").trim(),
+      age: String(fd.get("age") || "").trim(),
+      gender: gender as "M" | "F",
       weight: `${fd.get("weight")} kg`,
       height: `${fd.get("height")} cm`,
-      guardianName: fd.get("guardianName") as string,
-      mobileNo: fd.get("mobileNo") as string,
-      address: fd.get("address") as string,
-      status: "Normal",
-      statusColor: "bg-success/10 text-success",
-    };
-    setChildren([...children, newChild]);
-    setOpen(false);
-    setGender("");
-    toast.success("Child registered successfully!");
+      guardianName: String(fd.get("guardianName") || "").trim(),
+      mobileNo: String(fd.get("mobileNo") || "").replace(/\D/g, "").slice(-10),
+      address: String(fd.get("address") || "").trim(),
+      awwUserId: user.id,
+    });
   }
 
-  const handleVoiceData = (data: any) => {
+  const handleVoiceData = (data: { name?: string; weight?: string; height?: string }) => {
     const form = document.getElementById("add-child-form") as HTMLFormElement;
     if (form) {
       if (data.name) (form.elements.namedItem("name") as HTMLInputElement).value = data.name;
@@ -214,7 +156,7 @@ export default function AWWChildrenPage() {
                 </div>
               </div>
               <Button type="submit" className="w-full rounded-xl">
-                Register Child
+                {createChildMutation.isPending ? "Saving..." : "Register Child"}
               </Button>
             </form>
           </DialogContent>
@@ -333,4 +275,25 @@ export default function AWWChildrenPage() {
       </div>
     </div>
   );
+}
+
+function mapRecordToChild(item: ChildRecord): Child {
+  return {
+    id: item.id,
+    name: item.name,
+    age: item.age,
+    gender: item.gender,
+    weight: item.weight,
+    height: item.height,
+    guardianName: item.guardianName,
+    mobileNo: item.mobileNo,
+    address: item.address,
+    status: item.status,
+    statusColor:
+      item.status === "Severe"
+        ? "bg-destructive/10 text-destructive"
+        : item.status === "Moderate"
+          ? "bg-warning/10 text-warning"
+          : "bg-success/10 text-success",
+  };
 }

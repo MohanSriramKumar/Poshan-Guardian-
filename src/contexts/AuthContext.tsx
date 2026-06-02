@@ -1,109 +1,151 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import type { User, Session } from "@supabase/supabase-js";
+import React, { createContext, useContext, useEffect, useState } from "react";
+import {
+  browserLocalPersistence,
+  ConfirmationResult,
+  onAuthStateChanged,
+  RecaptchaVerifier,
+  setPersistence,
+  signInWithPhoneNumber,
+  signOut as firebaseSignOut,
+  type User as FirebaseUser,
+} from "firebase/auth";
+import { doc, getDoc, setDoc } from "firebase/firestore";
+import { firebaseAuth, firebaseDb } from "@/integrations/firebase/client";
 
 export type UserRole = "parent" | "aww" | "supervisor" | "cdpo";
 
 interface AuthContextType {
-  user: User | null;
-  session: Session | null;
+  user: AppUser | null;
   role: UserRole | null;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, role: UserRole, fullName: string) => Promise<void>;
+  sendOtp: (phoneNumber: string, verifier: RecaptchaVerifier) => Promise<void>;
+  verifyOtp: (code: string, role: UserRole, fullName?: string) => Promise<UserRole>;
   signOut: () => Promise<void>;
   setDemoRole: (role: UserRole) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+interface AppUser {
+  id: string;
+  email: string | null;
+  phoneNumber: string | null;
+  user_metadata: {
+    full_name?: string;
+    phone_number?: string | null;
+  };
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
+  const [user, setUser] = useState<AppUser | null>(null);
   const [role, setRole] = useState<UserRole | null>(null);
   const [loading, setLoading] = useState(true);
+  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchRole(session.user.id);
-      } else {
-        setLoading(false);
-      }
-    });
+    void setPersistence(firebaseAuth, browserLocalPersistence);
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchRole(session.user.id);
+    const unsubscribe = onAuthStateChanged(firebaseAuth, async (firebaseUser) => {
+      if (firebaseUser) {
+        await hydrateUser(firebaseUser);
       } else {
+        setUser(null);
         setRole(null);
         setLoading(false);
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => unsubscribe();
   }, []);
 
-  async function fetchRole(userId: string) {
+  async function hydrateUser(firebaseUser: FirebaseUser) {
     try {
-      const { data } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", userId)
-        .single();
-      setRole((data?.role as UserRole) ?? null);
+      const profileRef = doc(firebaseDb, "users", firebaseUser.uid);
+      const profileSnap = await getDoc(profileRef);
+      const profile = profileSnap.exists() ? profileSnap.data() : null;
+
+      setUser({
+        id: firebaseUser.uid,
+        email: firebaseUser.email,
+        phoneNumber: firebaseUser.phoneNumber,
+        user_metadata: {
+          full_name: profile?.fullName ?? firebaseUser.displayName ?? "",
+          phone_number: firebaseUser.phoneNumber,
+        },
+      });
+      setRole((profile?.role as UserRole) ?? null);
     } catch {
+      setUser({
+        id: firebaseUser.uid,
+        email: firebaseUser.email,
+        phoneNumber: firebaseUser.phoneNumber,
+        user_metadata: {
+          full_name: firebaseUser.displayName ?? "",
+          phone_number: firebaseUser.phoneNumber,
+        },
+      });
       setRole(null);
     } finally {
       setLoading(false);
     }
   }
 
-  async function signIn(email: string, password: string) {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw error;
+  async function sendOtp(phoneNumber: string, verifier: RecaptchaVerifier) {
+    const normalizedPhone = phoneNumber.startsWith("+91") ? phoneNumber : `+91${phoneNumber.replace(/\D/g, "")}`;
+    const result = await signInWithPhoneNumber(firebaseAuth, normalizedPhone, verifier);
+    setConfirmationResult(result);
   }
 
-  async function signUp(email: string, password: string, role: UserRole, fullName: string) {
-    const { error, data } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { full_name: fullName } },
-    });
-    if (error) throw error;
-    if (data.user) {
-      // Only 'parent' role can be self-assigned; other roles require admin assignment
-      if (role === "parent") {
-        await supabase.from("user_roles").insert({ user_id: data.user.id, role });
-      } else {
-        // Non-parent roles must be assigned by a supervisor/CDPO via the assign_user_role RPC
-        const { error: roleError } = await supabase.rpc("assign_user_role", {
-          _user_id: data.user.id,
-          _role: role,
-        });
-        if (roleError) throw new Error("Role assignment requires approval from a supervisor or CDPO.");
-      }
-      await supabase.from("profiles").insert({ id: data.user.id, full_name: fullName });
-      setRole(role);
+  async function verifyOtp(code: string, selectedRole: UserRole, fullName?: string) {
+    if (!confirmationResult) {
+      throw new Error("Please request an OTP first.");
     }
+
+    const credential = await confirmationResult.confirm(code);
+    const firebaseUser = credential.user;
+    const profileRef = doc(firebaseDb, "users", firebaseUser.uid);
+    const profileSnap = await getDoc(profileRef);
+    const existingProfile = profileSnap.exists() ? profileSnap.data() : null;
+    const resolvedRole = (existingProfile?.role as UserRole | undefined) ?? selectedRole;
+
+    await setDoc(
+      profileRef,
+      {
+        fullName: existingProfile?.fullName ?? fullName?.trim() ?? "",
+        phoneNumber: firebaseUser.phoneNumber,
+        role: resolvedRole,
+        updatedAt: new Date().toISOString(),
+      },
+      { merge: true },
+    );
+
+    setConfirmationResult(null);
+    await hydrateUser(firebaseUser);
+    return resolvedRole;
   }
 
   async function signOut() {
-    await supabase.auth.signOut();
+    await firebaseSignOut(firebaseAuth);
+    setUser(null);
     setRole(null);
   }
 
   function setDemoRole(demoRole: UserRole) {
+    setUser({
+      id: `demo-${demoRole}`,
+      email: null,
+      phoneNumber: null,
+      user_metadata: {
+        full_name: "Demo User",
+        phone_number: null,
+      },
+    });
     setRole(demoRole);
     setLoading(false);
   }
 
   return (
-    <AuthContext.Provider value={{ user, session, role, loading, signIn, signUp, signOut, setDemoRole }}>
+    <AuthContext.Provider value={{ user, role, loading, sendOtp, verifyOtp, signOut, setDemoRole }}>
       {children}
     </AuthContext.Provider>
   );

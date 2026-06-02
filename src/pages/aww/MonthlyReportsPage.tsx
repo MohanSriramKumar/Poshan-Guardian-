@@ -6,13 +6,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { createMonthlyReport, listMonthlyReportsForUser, type MonthlyReport } from "@/integrations/firebase/monthlyReports";
 import {
-  Camera, Upload, CheckCircle2, Clock, XCircle,
+  CheckCircle2, Clock, XCircle,
   Baby, Apple, Syringe, HeartPulse, Megaphone,
-  Home, PartyPopper, Sparkles, BookOpen, Plus, Image, Truck
+  Home, PartyPopper, Sparkles, BookOpen, Plus, FileText, Truck
 } from "lucide-react";
 
 const TASK_CATEGORIES = [
@@ -35,7 +35,6 @@ export default function MonthlyReportsPage() {
   const queryClient = useQueryClient();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [description, setDescription] = useState("");
-  const [photos, setPhotos] = useState<File[]>([]);
   const [uploading, setUploading] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -48,14 +47,7 @@ export default function MonthlyReportsPage() {
     queryKey: ["monthly-reports", user?.id, viewMonth, viewYear],
     queryFn: async () => {
       if (!user) return [];
-      const { data, error } = await supabase
-        .from("monthly_reports")
-        .select("*")
-        .eq("aww_user_id", user.id)
-        .eq("report_month", viewMonth)
-        .eq("report_year", viewYear);
-      if (error) throw error;
-      return data || [];
+      return listMonthlyReportsForUser(user.id, viewMonth, viewYear);
     },
     enabled: !!user,
   });
@@ -65,38 +57,21 @@ export default function MonthlyReportsPage() {
       if (!user || !selectedCategory) throw new Error("Missing data");
 
       setUploading(true);
-      const photoUrls: string[] = [];
-
-      for (const file of photos) {
-        const ext = file.name.split(".").pop();
-        const path = `${user.id}/${viewYear}-${viewMonth}/${selectedCategory}_${Date.now()}.${ext}`;
-        const { error: uploadError } = await supabase.storage
-          .from("report-photos")
-          .upload(path, file);
-        if (uploadError) throw uploadError;
-
-        const { data: urlData } = supabase.storage
-          .from("report-photos")
-          .getPublicUrl(path);
-        photoUrls.push(urlData.publicUrl);
-      }
-
-      const { error } = await supabase.from("monthly_reports").insert({
-        aww_user_id: user.id,
+      await createMonthlyReport({
+        awwUserId: user.id,
+        awwName: user.user_metadata.full_name || "AWW User",
         category: selectedCategory,
         description,
-        photo_urls: photoUrls,
-        report_month: viewMonth,
-        report_year: viewYear,
+        evidenceText: description,
+        reportMonth: viewMonth,
+        reportYear: viewYear,
       });
-      if (error) throw error;
     },
     onSuccess: () => {
       toast.success("Report submitted successfully!");
       queryClient.invalidateQueries({ queryKey: ["monthly-reports"] });
       setSelectedCategory(null);
       setDescription("");
-      setPhotos([]);
       setDialogOpen(false);
       setUploading(false);
     },
@@ -107,7 +82,7 @@ export default function MonthlyReportsPage() {
   });
 
   const getStatusForCategory = (key: string) => {
-    const report = reports.find((r: any) => r.category === key);
+    const report = reports.find((r: MonthlyReport) => r.category === key);
     if (!report) return null;
     return report;
   };
@@ -127,9 +102,9 @@ export default function MonthlyReportsPage() {
     return <Badge className={`${map[status] || ""} text-[10px]`}>{status.charAt(0).toUpperCase() + status.slice(1)}</Badge>;
   };
 
-  const acceptedCount = reports.filter((r: any) => r.status === "accepted").length;
-  const pendingCount = reports.filter((r: any) => r.status === "pending").length;
-  const totalScore = reports.reduce((sum: number, r: any) => sum + (r.score || 0), 0);
+  const acceptedCount = reports.filter((r: MonthlyReport) => r.status === "accepted").length;
+  const pendingCount = reports.filter((r: MonthlyReport) => r.status === "pending").length;
+  const totalScore = reports.reduce((sum: number, r: MonthlyReport) => sum + (r.score || 0), 0);
 
   return (
     <div className="space-y-4 animate-fade-in">
@@ -175,7 +150,7 @@ export default function MonthlyReportsPage() {
       {/* Task Categories */}
       <div className="space-y-2">
         {TASK_CATEGORIES.map((cat) => {
-          const existing = getStatusForCategory(cat.key) as any;
+          const existing = getStatusForCategory(cat.key);
           const Icon = cat.icon;
           return (
             <Card key={cat.key} className="border-none shadow-sm">
@@ -197,7 +172,7 @@ export default function MonthlyReportsPage() {
                     <Dialog open={dialogOpen && selectedCategory === cat.key} onOpenChange={(open) => {
                       setDialogOpen(open);
                       if (open) setSelectedCategory(cat.key);
-                      else { setSelectedCategory(null); setPhotos([]); setDescription(""); }
+                      else { setSelectedCategory(null); setDescription(""); }
                     }}>
                       <DialogTrigger asChild>
                         <Button size="sm" variant="outline" className="rounded-xl text-xs gap-1">
@@ -218,36 +193,15 @@ export default function MonthlyReportsPage() {
                             className="text-sm"
                             rows={3}
                           />
-                          <div>
-                            <p className="text-xs font-medium mb-1.5 flex items-center gap-1">
-                              <Camera className="h-3.5 w-3.5" /> Photo Proof (required)
+                          <div className="rounded-xl border bg-muted/30 p-3">
+                            <p className="text-xs flex items-center gap-1 text-muted-foreground">
+                              <FileText className="h-3.5 w-3.5" />
+                              Free-plan mode: report submits without photo upload.
                             </p>
-                            <label className="flex flex-col items-center justify-center gap-1 border-2 border-dashed border-muted-foreground/30 rounded-xl p-4 cursor-pointer hover:border-primary/50 transition-colors">
-                              <Upload className="h-5 w-5 text-muted-foreground" />
-                              <span className="text-xs text-muted-foreground">Tap to upload photos</span>
-                              <input
-                                type="file"
-                                accept="image/*"
-                                multiple
-                                className="hidden"
-                                onChange={(e) => {
-                                  if (e.target.files) setPhotos(Array.from(e.target.files));
-                                }}
-                              />
-                            </label>
-                            {photos.length > 0 && (
-                              <div className="flex gap-2 mt-2 flex-wrap">
-                                {photos.map((f, i) => (
-                                  <div key={i} className="relative h-16 w-16 rounded-lg overflow-hidden bg-muted">
-                                    <img src={URL.createObjectURL(f)} alt="" className="h-full w-full object-cover" />
-                                  </div>
-                                ))}
-                              </div>
-                            )}
                           </div>
                           <Button
                             className="w-full rounded-xl"
-                            disabled={photos.length === 0 || uploading}
+                            disabled={!description.trim() || uploading}
                             onClick={() => submitMutation.mutate()}
                           >
                             {uploading ? "Uploading..." : "Submit Report"}
@@ -260,9 +214,9 @@ export default function MonthlyReportsPage() {
                 {/* Show photos & reviewer notes if submitted */}
                 {existing && (
                   <div className="mt-2 pl-13">
-                    {existing.photo_urls?.length > 0 && (
+                    {existing.photoUrls?.length > 0 && (
                       <div className="flex gap-1.5 flex-wrap mt-1">
-                        {existing.photo_urls.map((url: string, i: number) => (
+                        {existing.photoUrls.map((url: string, i: number) => (
                           <a key={i} href={url} target="_blank" rel="noopener noreferrer">
                             <div className="h-12 w-12 rounded-lg overflow-hidden bg-muted border">
                               <img src={url} alt="" className="h-full w-full object-cover" />
@@ -271,8 +225,8 @@ export default function MonthlyReportsPage() {
                         ))}
                       </div>
                     )}
-                    {existing.reviewer_notes && (
-                      <p className="text-[10px] mt-1 text-muted-foreground italic">Reviewer: {existing.reviewer_notes}</p>
+                    {existing.reviewerNotes && (
+                      <p className="text-[10px] mt-1 text-muted-foreground italic">Reviewer: {existing.reviewerNotes}</p>
                     )}
                     {existing.score > 0 && (
                       <p className="text-[10px] mt-0.5 font-medium text-primary">Score: +{existing.score}</p>

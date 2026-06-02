@@ -2,6 +2,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Baby, TrendingUp, Ruler, Weight, Syringe, Calendar } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { useAuth } from "@/contexts/AuthContext";
+import { useQuery } from "@tanstack/react-query";
+import { listChildrenForParent } from "@/integrations/firebase/children";
 
 const child = {
   name: "Aarav Kumar",
@@ -34,12 +37,31 @@ const vaccinations = [
 ];
 
 export default function ParentChildrenPage() {
+  const { user } = useAuth();
+  const { data: myChildren = [] } = useQuery({
+    queryKey: ["parent-children", user?.phoneNumber],
+    queryFn: async () => {
+      if (!user?.phoneNumber) return [];
+      return listChildrenForParent(user.phoneNumber);
+    },
+    enabled: !!user?.phoneNumber,
+  });
+  const activeChild = myChildren[0];
+
   return (
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-bold">My Child</h1>
         <p className="text-sm text-muted-foreground">Health & growth details</p>
       </div>
+
+      {!activeChild && (
+        <Card className="border-none shadow-sm">
+          <CardContent className="p-4 text-sm text-muted-foreground">
+            No child record is linked to your phone number yet. Ask your AWW worker to add your child using your mobile number.
+          </CardContent>
+        </Card>
+      )}
 
       {/* Profile Card */}
       <Card className="border-none shadow-sm bg-gradient-to-r from-primary/5 to-accent/30">
@@ -49,11 +71,11 @@ export default function ParentChildrenPage() {
               <Baby className="h-8 w-8 text-primary" />
             </div>
             <div>
-              <p className="font-bold text-lg">{child.name}</p>
-              <p className="text-xs text-muted-foreground">{child.age} • {child.gender}</p>
+              <p className="font-bold text-lg">{activeChild?.name || child.name}</p>
+              <p className="text-xs text-muted-foreground">{activeChild?.age || child.age} • {activeChild?.gender === "F" ? "Female" : activeChild?.gender === "M" ? "Male" : child.gender}</p>
               <p className="text-xs text-muted-foreground">DOB: {child.dob}</p>
               <Badge variant="outline" className="mt-1 bg-success/15 text-success border-0 text-[10px]">
-                {child.status}
+                {activeChild?.status || child.status}
               </Badge>
             </div>
           </div>
